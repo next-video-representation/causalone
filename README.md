@@ -1,6 +1,6 @@
-# NanoVVM
+# Toward Fully Causal, One-Step Video Generation
 
-[Read One forward pass per video frame](https://yunfeixie233.github.io/nanovvm/)
+[Read the article and explore the examples](https://yunfeixie233.github.io/nanovvm/)
 
 This repository contains the static article, figures, validation data, and synchronized video comparisons. Some linked experiments and source repositories require access.
 

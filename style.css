@@ -44,12 +44,20 @@ h1 {
   line-height: 1.1;
   letter-spacing: -.037em;
 }
+h1 span { white-space: nowrap; }
 h2 {
   margin: 0 0 15px;
   font-size: 28px;
   font-weight: 640;
   letter-spacing: -.024em;
   line-height: 1.22;
+}
+.subtitle {
+  margin: 14px 0 0;
+  font-size: clamp(19px, 2.7vw, 22px);
+  line-height: 1.4;
+  color: var(--note);
+  text-wrap: balance;
 }
 .byline {
   margin: 15px 0 0;
@@ -58,7 +66,6 @@ h2 {
   color: var(--note);
 }
 .byline span { padding: 0 5px; }
-.byline strong { font-weight: 620; color: var(--ink); }
 a {
   color: var(--link);
   text-decoration-line: underline;
@@ -248,6 +255,7 @@ caption { text-align: left; margin-bottom: 7px; }
   h1 { font-size: 25pt; }
   h2 { font-size: 16pt; margin-bottom: 7pt; break-after: avoid; }
   header { margin-bottom: 14pt; }
+  .subtitle { margin-top: 6pt; font-size: 12pt; }
   .byline { margin-top: 5pt; font-size: 10pt; }
   .byline a[download], .byline span:last-of-type { display: none; }
   header, figure, table, p { break-inside: avoid; }

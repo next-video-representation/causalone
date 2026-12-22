@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#ffffff">
-  <title>One forward pass per video frame · NanoVVM</title>
-  <meta name="description" content="How NanoVVM samples a whole video frame in one forward pass. We explain residual prediction, Best-of-K training and the role of network depth.">
+  <title>Toward Fully Causal, One-Step Video Generation</title>
+  <meta name="description" content="How can a video model generate the next frame in one pass using only the frames so far? We study residual prediction and Best-of-K training in a causal transformer.">
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="preload" as="font" href="assets/source-serif-4.woff2" type="font/woff2" crossorigin>
   <link rel="preload" as="font" href="assets/figtree.woff2" type="font/woff2" crossorigin>
@@ -18,24 +18,25 @@
 <main>
   <article>
     <header>
-      <h1>One forward pass per video frame</h1>
-      <p class="byline"><strong>NanoVVM</strong> <span aria-hidden="true">·</span> <a href="#video">Examples</a> <span aria-hidden="true">·</span> <a href="https://github.com/next-video-representation/nanovvm-project/tree/bok-noise-depth" title="Project repository · GitHub access required">Code</a> <span aria-hidden="true">·</span> <a href="assets/validation-fvd.csv" download="nanovvm-validation-fvd.csv">Data (CSV)</a></p>
+      <h1>Toward Fully Causal, <span>One-Step</span> Video Generation</h1>
+      <p class="subtitle">Generating each successive frame in a single forward pass, without iterative denoising or access to future frames.</p>
+      <p class="byline"><a href="#video">Examples</a> <span aria-hidden="true">·</span> <a href="https://github.com/next-video-representation/nanovvm-project/tree/bok-noise-depth" title="Project repository · GitHub access required">Code</a> <span aria-hidden="true">·</span> <a href="assets/validation-fvd.csv" download="nanovvm-validation-fvd.csv">Data (CSV)</a></p>
     </header>
-    <p>A video can continue in several plausible ways. A diffusion model samples one of them by refining a noisy clip over many passes. Can we generate the next frame in just one pass and still capture that variety?</p>
-    <p>NanoVVM predicts the change from one frame to the next. During training, it makes several guesses and learns from the one closest to the recording. To generate a frame, we draw noise once, predict a change and add it to the current frame. We feed the result back in and repeat. This is <em>autoregressive</em> generation.</p>
+    <p>A ball is about to bounce. From the frames so far, it could go left or right. Each training clip shows only one outcome. How can a model learn to generate either bounce in a single pass?</p>
+    <p>We study this question with NanoVVM, a causal transformer. It uses the frame history and a fresh draw of noise to predict what changes next. We add the predicted change to the current encoded frame and feed the result back into the model. This is <em>autoregressive</em> generation. Each new frame extends the sequence, and earlier frames stay fixed.</p>
     <figure id="method">
       <picture>
         <source media="(max-width: 660px)" srcset="assets/architecture-mobile.svg">
-        <img class="architecture" src="assets/architecture.svg" alt="Past frames supply context for all 64 tokens of the next frame. The causal transformer takes this history and Gaussian noise, predicts a residual, and adds it to the current frame.">
+        <img class="architecture" src="assets/architecture.svg" alt="The transformer uses the frame history and Gaussian noise to predict changes to all 64 tokens at once. Adding these changes to the current frame gives the next frame.">
       </picture>
-      <figcaption><b>Figure 1.</b> (a) Each frame is an 8 × 8 grid of encoded features called tokens. (b) The causal transformer sees only the frames so far and fresh noise. It predicts the change to all 64 tokens in one forward pass.</figcaption>
+      <figcaption><b>Figure 1.</b> (a) We encode each frame independently as an 8 × 8 grid of tokens. (b) In one forward pass, the transformer predicts changes to all 64 tokens using only the frames so far and fresh noise.</figcaption>
     </figure>
 
     <section id="residual">
       <h2>Predicting what changes</h2>
-      <p>Consider a ball bouncing across a room. Subtract two consecutive frames from a fixed camera and most of the room disappears. What remains shows where the ball was and where it went.</p>
-      <p>NanoVVM does this subtraction on the encoded frames. We train it to predict the difference, or <em>residual</em>, between consecutive grids.</p>
-      <p>The residual still has 64 tokens, but a few numbers describing the ball’s position and motion explain most of the change. Across many videos, we expect residuals to vary in fewer independent ways than whole frames do. That is the intuition behind a lower <em>intrinsic dimension</em>.</p>
+      <p>Imagine filming the bouncing ball with a fixed camera. Subtract one frame from the next and most of the room disappears. What remains shows where the ball was and where it went.</p>
+      <p>During training, we subtract the current encoded frame from the next one. The resulting difference, or <em>residual</em>, is what NanoVVM learns to predict.</p>
+      <p>The residual still has 64 tokens, but a few numbers describing the ball’s position and motion can explain most of the change. We expect residuals to vary in fewer independent ways than whole frames do. That is the intuition behind a lower <em>intrinsic dimension</em>.</p>
     </section>
 
     <section id="mean">
@@ -43,44 +44,44 @@
       <p>Suppose the ball is equally likely to bounce one unit left or one unit right. If we minimize the average squared error in its displacement, our best guess is zero. Yet the ball always moves.</p>
       <p>The same problem shows up when we predict an image. If we average the two possible frames pixel by pixel, we get two faint balls.</p>
       <img class="mean-example" src="assets/ball-average.svg" alt="Half of a frame with a dark ball on the left plus half of one with it on the right gives a frame with two gray balls.">
-      <p>Why not give the network random noise to help it choose a direction? The noise tells it nothing about the recorded bounce. As long as we score every guess separately, the best strategy under squared error is to ignore the noise and predict the average.</p>
+      <p>Why not give the network random noise to help it choose a direction? The noise is independent of the recorded bounce. If we score every guess separately by squared error, the model minimizes its expected loss by ignoring the noise and predicting the average.</p>
     </section>
 
     <section id="diffusion">
       <h2>Why does squared error work for diffusion?</h2>
-      <p>Our Wan2.2 diffusion baseline also uses squared error. During training, the model sees a noisy version of a real clip and learns how to adjust it.</p>
+      <p>Our Wan2.2 diffusion baseline also uses squared error. The key difference is what the model sees during training. A noisy version of the recorded clip can still carry information about which way the ball bounced.</p>
       <p>We train it with <a href="https://arxiv.org/abs/2210.02747">flow matching</a>. We keep the first frame fixed and encode the next 16 frames together as <i>y</i>. We mix <i>y</i> with Gaussian noise <i>ε</i> at a random noise level <i>s</i>.</p>
       <p class="equation" role="math" aria-label="y sub s equals one minus s times y, plus s times epsilon"><i>y</i><sub>s</sub> = (1 − <i>s</i>)<i>y</i> + <i>sε</i></p>
       <p>At <i>s</i> = 0 we have the recorded clip. At <i>s</i> = 1 we have pure noise. The rate of change as <i>s</i> increases is <i>ε</i> − <i>y</i>. This is the <em>velocity</em> the model learns to predict, given the first frame, the noisy clip <i>y</i><sub>s</sub> and the noise level <i>s</i>.</p>
-      <p>To generate a clip, we start with noise and go backward in 100 <a href="https://arxiv.org/abs/2209.03003">Euler steps</a>. At each step we predict the velocity and subtract one hundredth of it from the current clip. All 16 future frames can influence one another during each update.</p>
+      <p>To generate a clip, we start with noise and move from <i>s</i> = 1 to <i>s</i> = 0 in 100 <a href="https://arxiv.org/abs/2209.03003">Euler steps</a>. At each step we predict the velocity and subtract one hundredth of it from the current clip. All 16 frames being generated can influence one another throughout this process.</p>
       <p>Squared error still favors an average. Here it is the average velocity for the <em>current noisy clip</em>. Once a leftward bounce starts to appear, that information guides the next update. A different noise sample can lead to a rightward bounce.</p>
     </section>
 
     <section id="best-of-k">
-      <h2>Why four guesses help</h2>
-      <p>NanoVVM has to commit to a frame in one pass. To give it a reason to use noise, we change how we score its guesses during training.</p>
-      <p>Given the same history, four independent draws of noise produce four candidate residuals. We compare each with the recorded residual and keep only the smallest mean squared error. This is <em>Best-of-K</em> with <i>K</i> = 4.</p>
-      <p>For the ball, always predicting zero movement gives a squared error of 1. Now let each guess independently pick left or right with equal probability. If any guess matches the bounce, the loss is zero. All four miss with probability (½)⁴ = 1/16. A miss is two units off, so the squared error in that case is 4. The expected loss falls to 4/16 = 0.25.</p>
-      <p>This gives the model a reason to learn both directions. We need the extra guesses only during training.</p>
+      <h2>Four guesses during training, one at inference</h2>
+      <p>NanoVVM sees only the frame history and independent noise. How can we give it a reason to use that noise?</p>
+      <p>For the same frame history, we draw four independent noise samples and predict four candidate residuals. We compare each candidate with the recorded residual and use the smallest mean squared error as the loss. This is <em>Best-of-K</em> with <i>K</i> = 4.</p>
+      <p>For the ball, always predicting zero movement gives a squared error of 1. Now let each guess independently pick left or right with equal probability. If any guess matches the bounce, the loss is zero. All four miss with probability (½)⁴ = 1/16. In that case, every guess is two units off, so the squared error is 4. The expected loss falls to 4/16 = 0.25.</p>
+      <p>The loss now rewards the model for learning both directions. At generation time, we draw noise once and use the resulting prediction directly.</p>
     </section>
 
     <section id="depth">
       <h2>Refinement within one pass</h2>
-      <p>Repeated denoising gives a diffusion model many chances to refine its prediction. Could successive layers of a transformer do some of that work in a single pass?</p>
+      <p>A diffusion model can refine a clip over many denoising steps. Can successive layers of a transformer refine the next frame within a single forward pass?</p>
       <p>Our small transformer has 16 layers. Its <em>effective depth</em> depends on how many of these layers contribute to refining the prediction.</p>
-      <p>Normally each layer adds its output to a running sum. To increase effective depth, we also tried <a href="https://arxiv.org/abs/2603.15031">attention residuals</a>. They let each layer learn how much weight to give earlier outputs. We tested this idea separately from the runs below.</p>
+      <p>In our standard transformer, each layer adds its output to a running sum. To increase effective depth, we also tried <a href="https://arxiv.org/abs/2603.15031">attention residuals</a>. They let each layer learn how much weight to give earlier outputs. We tested this idea separately from the runs below.</p>
     </section>
 
     <section id="results">
       <h2>How does NanoVVM compare with diffusion?</h2>
-      <p>We trained two small transformers from scratch on the same mix of videos. Given one frame, each generates 16 more. NanoVVM uses 16 forward passes in total. Wan2.2 uses 100 passes over the clip.</p>
-      <p>We compare generated clips with held-out recordings using <a href="https://arxiv.org/abs/1812.01717">Fréchet Video Distance</a> (FVD). We use VideoMAE-v2 to extract features from each clip. Lower FVD means the groups match more closely in those features.</p>
+      <p>We trained two small transformers from scratch on the same mix of videos. Given one frame, each generates 16 more. NanoVVM makes 16 forward passes, each predicting one new frame. Wan2.2 makes 100 passes over the clip. Each pass covers a different amount of video, so these counts alone cannot tell us which model is faster.</p>
+      <p>We compare generated clips with held-out recordings using <a href="https://arxiv.org/abs/1812.01717">Fréchet Video Distance</a> (FVD). We use VideoMAE-v2 to extract features from each clip. Lower FVD indicates a closer match between the two feature distributions.</p>
       <figure id="models" class="plot">
         <picture>
           <source media="(max-width: 520px)" srcset="assets/model-comparison-mobile.svg">
-          <img src="assets/model-comparison.svg" alt="At 10,000 and 20,000 training steps, NanoVVM scores 562.9 and 526.5. Wan2.2 scores 781.4 and 609.6.">
+          <img src="assets/model-comparison.svg" alt="At 10,000 and 20,000 training steps, VideoMAE-v2 FVD is 562.9 and 526.5 for NanoVVM and 781.4 and 609.6 for Wan2.2.">
         </picture>
-        <figcaption><b>Figure 2.</b> NanoVVM scored lower at both shared checkpoints. At 20,000 steps, its FVD was 526.5, compared with 609.6 for Wan2.2.</figcaption>
+        <figcaption><b>Figure 2.</b> NanoVVM trained with whole-frame Best-of-4 had lower VideoMAE-v2 FVD at both shared checkpoints. At 20,000 training steps, its FVD was 526.5, compared with 609.6 for Wan2.2.</figcaption>
       </figure>
       <p>The two models do different amounts of work per training step. By step 20,000, NanoVVM had used 15.4 times as much training compute as Wan2.2. The baseline reached a similar FVD of 522.0 at step 30,000.</p>
     </section>
@@ -88,7 +89,7 @@
     <section id="patches">
       <h2>A different winner for each patch</h2>
       <p>Imagine two balls bouncing independently. One guess tracks the first ball closely. Another tracks the second. Choosing a single winner for the whole frame discards one of those useful predictions.</p>
-      <p>With <em>patch-wise Best-of-K</em>, we choose the closest guess for each tile and average the winning errors. We first split the 8 × 8 grid into four tiles of 4 × 4 tokens. With 1 × 1 tiles, every token gets its own winner.</p>
+      <p>With <em>patch-wise Best-of-K</em>, we choose the closest guess for each tile and average the winning errors. Dividing the 8 × 8 grid into four 4 × 4 tiles lets each tile have its own winner. With 1 × 1 tiles, every token gets its own winner.</p>
       <figure id="tiles" class="plot">
         <picture>
           <source media="(max-width: 520px)" srcset="assets/tile-size-mobile.svg">
@@ -96,13 +97,13 @@
         </picture>
         <figcaption><b>Figure 3.</b> At 20,000 steps, one winner per token lowered FVD by 28.7% relative to one winner per frame. All three runs used four guesses and the same training compute.</figcaption>
       </figure>
-      <p>We choose winners only to compute the training loss. At generation time a single draw of noise still gives us the whole frame.</p>
+      <p>The tile size affects only how we compute the training loss. At generation time, the transformer still predicts all 64 token changes together in one pass.</p>
     </section>
 
     <section id="video">
-      <h2>Robotics as a test of object consistency</h2>
+      <h2>Do objects stay intact from frame to frame?</h2>
       <p>When a gripper touches an object, does the object keep its shape? Even a low FVD can hide a disappearing object or a broken joint.</p>
-      <p>We selected five scenes from FineART, a collection of robot videos. We paired Wan2.2 with an earlier version of NanoVVM so we could match both the input frame and the training step. The red circles mark the detail to follow in each pair.</p>
+      <p>We selected five scenes from FineART, a collection of robot videos. To match the input frame and training step in each pair, we used an earlier version of NanoVVM alongside Wan2.2. The red circles mark the details to follow.</p>
       <div id="examples">
       <!-- BEGIN EXAMPLES -->
         <div class="example-switch" role="tablist" aria-label="FineART scenes" hidden>
@@ -264,22 +265,22 @@
         </div>
       <!-- END EXAMPLES -->
       </div>
-      <p>NanoVVM keeps the objects more distinct in these examples. It also predicts less motion in several clips. In the gripper example, the joint stays intact but the arm barely moves.</p>
+      <p>NanoVVM preserves more of these details in the selected examples. It also predicts less motion in several clips. In the gripper example, the joint stays intact, but the arm barely moves.</p>
       <p>For <a href="https://arxiv.org/abs/1610.00696">robot planning</a>, it matters whether an object moves with the gripper. Our models see only video. To compare grasps, we would train on videos paired with robot commands and measure how often the robot lifts the object.</p>
     </section>
 
     <section id="sampling">
       <h2>How often does the ball bounce left?</h2>
-      <p>Choosing a winner for each patch improved FVD without adding a single pass at generation time. But there is a question that neither the score nor a sharp frame can answer.</p>
-      <p>Suppose the ball bounces left nine times out of ten. Best-of-K rewards the model for covering both directions. Does it also go left nine times out of ten when we draw just one sample? To find out, we would generate many continuations of the same scene and count.</p>
+      <p>Choosing a winner for each token lowered FVD without adding a second pass. But neither FVD nor a sharp frame tells us whether the model generates each outcome as often as it occurs.</p>
+      <p>Suppose the ball bounces left nine times out of ten. Best-of-K rewards the model for covering both directions. To test whether it learns the odds as well, we could replay the same lead-up to the bounce 100 times, drawing fresh noise each time. Would the ball go left about 90 times?</p>
     </section>
 
     <footer id="measurements">
       <details>
         <summary>Experiment details and run links</summary>
-        <p>Our November 25 notes on one-step generation motivated residual prediction, Best-of-K training and the study of effective depth. See the <a href="https://github.com/next-video-representation/nanovvm-project/blob/bok-noise-depth/nanovvm/objectives.py">Best-of-K loss</a> and <a href="https://github.com/next-video-representation/nanovvm-project/blob/bok-noise-depth/dit/flow.py">flow matching code</a> for the two training objectives. We tested <a href="https://forge.coreweave.com/wandb/zhaosh5t5an/nanovvm-project-ad/runs/63475670">attention residuals</a> in a separate run.</p>
-        <p>For validation we pooled clips from BridgeData V2, DROID, FineART, EgoPro and Ego-Exo4D. We sampled every third frame at 128 × 128 pixels. NanoVVM encodes each frame with the FLUX.2 image autoencoder. The Wan2.2 video autoencoder compresses the 16 future frames into four groups. This compression and NanoVVM’s four training guesses help explain the difference in training cost.</p>
-        <p>The choice of video encoder affects the scores. At 20,000 steps, V-JEPA 2.1 also favors frame-level NanoVVM, while I3D favors Wan2.2. The 1 × 1 run has the lowest FVD with all three encoders.</p>
+        <p>Our November 25 notes on one-step next-frame prediction motivated residual prediction, Best-of-K training and the study of effective depth. See the <a href="https://github.com/next-video-representation/nanovvm-project/blob/bok-noise-depth/nanovvm/objectives.py">Best-of-K loss</a> and <a href="https://github.com/next-video-representation/nanovvm-project/blob/bok-noise-depth/dit/flow.py">flow matching code</a> for the two training objectives. We tested <a href="https://forge.coreweave.com/wandb/zhaosh5t5an/nanovvm-project-ad/runs/63475670">attention residuals</a> in a separate run.</p>
+        <p>For validation we pooled clips from BridgeData V2, DROID, FineART, EgoPro and Ego-Exo4D. We sampled every third frame at 128 × 128 pixels. NanoVVM encodes each frame independently with the FLUX.2 image autoencoder. The Wan2.2 video autoencoder compresses the 16 future frames into four groups. This compression and NanoVVM’s four training guesses help explain the difference in training cost.</p>
+        <p>The choice of feature encoder affects the comparison. At 20,000 training steps, VideoMAE-v2 and V-JEPA 2.1 give lower FVD to NanoVVM with a single winner for the whole frame. I3D gives lower FVD to Wan2.2. The 1 × 1 run has the lowest FVD with all three encoders.</p>
         <table>
           <caption>Validation FVD at 20,000 steps</caption>
           <thead><tr><th scope="col">Run</th><th scope="col">VideoMAE-v2</th><th scope="col">V-JEPA 2.1</th><th scope="col">I3D</th></tr></thead>
@@ -291,9 +292,9 @@
           </tbody>
         </table>
         <p>All four runs stopped early. The <a href="assets/validation-fvd.csv" download="nanovvm-validation-fvd.csv">CSV</a> contains all 33 evaluations and the cumulative number of floating-point operations used for training. The run links require Weights &amp; Biases access.</p>
-        <p>Figure 4 uses training previews from <a href="https://forge.coreweave.com/wandb/zhaosh5t5an/nanovvm-project-ad/runs/52505116">Wan2.2</a> and <a href="https://forge.coreweave.com/wandb/zhaosh5t5an/nanovvm/runs/72165210">NanoVVM</a>. This earlier NanoVVM predicts and scores five possible changes in one pass. The NanoVVM runs in Figures 2 and 3 use Best-of-4 with noise.</p>
+        <p>Figure 4 uses training previews from <a href="https://forge.coreweave.com/wandb/zhaosh5t5an/nanovvm-project-ad/runs/52505116">Wan2.2</a> and <a href="https://forge.coreweave.com/wandb/zhaosh5t5an/nanovvm/runs/72165210">NanoVVM</a>. This earlier version of NanoVVM predicts and scores five possible changes in one pass. The NanoVVM runs in Figures 2 and 3 use Best-of-4 during training and sample one residual at inference.</p>
         <p>We checked all 17 recorded frames in each pair. The clips play at half speed. We selected them for clarity, so they cannot tell us how often the failures occur.</p>
-        <p>In order, the clips come from steps 19,000 (dice), 149,500 (can), 39,500 (gripper), 65,500 (yellow square) and 193,500 (jars).</p>
+        <p>The clips come from training steps 19,000 (dice), 149,500 (can), 39,500 (gripper), 65,500 (yellow square) and 193,500 (jars).</p>
       </details>
     </footer>
   </article>
