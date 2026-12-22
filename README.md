@@ -1,6 +1,6 @@
 # CausalOne
 
-[Toward Fully Causal, One-Step Video Generation](https://yunfeixie233.github.io/nanovvm/)
+[Toward Fully Causal, One-Step Video Generation](https://next-video-representation.github.io/causalone/)
 
 The paper, code, data and model weights are coming soon.
 
