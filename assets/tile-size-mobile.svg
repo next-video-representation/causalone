@@ -1,35 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" width="346" height="248" viewBox="0 0 346 248" font-family="Times New Roman, Liberation Serif, serif" font-size="15">
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" width="360" height="250" viewBox="0 0 360 250" font-family="GT America, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif">
 <title id="title">FVD by tile size at 20,000 steps</title>
 <desc id="desc">Scores for the whole frame, 4 by 4 and 1 by 1 tiles are 526.5, 502.9, 375.5 for CausalOne. Lower is better.</desc>
-<text text-anchor="middle" transform="translate(14 105.0) rotate(-90)" fill="#17181b">VideoMAE-v2 FVD</text>
-<text x="50" y="194" text-anchor="end" fill="#17181b" stroke="white" stroke-width="3" paint-order="stroke">350</text>
-<line x1="58" y1="189" x2="312" y2="189" stroke="#c5c8cc" stroke-width="0.8" stroke-dasharray="2 2"/>
-<text x="50" y="154" text-anchor="end" fill="#17181b" stroke="white" stroke-width="3" paint-order="stroke">400</text>
-<line x1="58" y1="149" x2="312" y2="149" stroke="#c5c8cc" stroke-width="0.8" stroke-dasharray="2 2"/>
-<text x="50" y="114" text-anchor="end" fill="#17181b" stroke="white" stroke-width="3" paint-order="stroke">450</text>
-<line x1="58" y1="109" x2="312" y2="109" stroke="#c5c8cc" stroke-width="0.8" stroke-dasharray="2 2"/>
-<text x="50" y="74" text-anchor="end" fill="#17181b" stroke="white" stroke-width="3" paint-order="stroke">500</text>
-<line x1="58" y1="69" x2="312" y2="69" stroke="#c5c8cc" stroke-width="0.8" stroke-dasharray="2 2"/>
-<text x="50" y="34" text-anchor="end" fill="#17181b" stroke="white" stroke-width="3" paint-order="stroke">550</text>
-<line x1="58" y1="29" x2="312" y2="29" stroke="#c5c8cc" stroke-width="0.8" stroke-dasharray="2 2"/>
-<line x1="58" y1="9" x2="58" y2="201" stroke="#17181b" stroke-width="1"/>
-<line x1="58" y1="201" x2="312" y2="201" stroke="#17181b" stroke-width="1"/>
-<line x1="97" y1="9" x2="97" y2="201" stroke="#c5c8cc" stroke-width="0.8" stroke-dasharray="2 2"/>
-<line x1="97" y1="201" x2="97" y2="205" stroke="#17181b" stroke-width="1"/>
-<text x="97" y="220" text-anchor="middle" fill="#17181b" stroke="white" stroke-width="3" paint-order="stroke">Frame (8 × 8)</text>
-<line x1="185" y1="9" x2="185" y2="201" stroke="#c5c8cc" stroke-width="0.8" stroke-dasharray="2 2"/>
-<line x1="185" y1="201" x2="185" y2="205" stroke="#17181b" stroke-width="1"/>
-<text x="185" y="220" text-anchor="middle" fill="#17181b" stroke="white" stroke-width="3" paint-order="stroke">4 × 4</text>
-<line x1="273" y1="9" x2="273" y2="201" stroke="#c5c8cc" stroke-width="0.8" stroke-dasharray="2 2"/>
-<line x1="273" y1="201" x2="273" y2="205" stroke="#17181b" stroke-width="1"/>
-<text x="273" y="220" text-anchor="middle" fill="#17181b" stroke="white" stroke-width="3" paint-order="stroke">1 × 1</text>
-<text x="185" y="243" text-anchor="middle" fill="#17181b" stroke="white" stroke-width="3" paint-order="stroke">Tile size (latent tokens)</text>
-<line x1="97" y1="47.7896" x2="185" y2="66.6468" stroke="#bb4e3e" stroke-width="2.7"/>
-<line x1="185" y1="66.6468" x2="273" y2="168.589" stroke="#bb4e3e" stroke-width="2.7"/>
-<circle cx="97" cy="47.7896" r="3.1" fill="#bb4e3e" stroke="#bb4e3e" stroke-opacity=".35" stroke-width="6" paint-order="stroke"/>
-<text x="97" y="34.7896" text-anchor="middle" fill="#17181b" stroke="white" stroke-width="3" paint-order="stroke">526.5</text>
-<circle cx="185" cy="66.6468" r="3.1" fill="#bb4e3e" stroke="#bb4e3e" stroke-opacity=".35" stroke-width="6" paint-order="stroke"/>
-<text x="185" y="53.6468" text-anchor="middle" fill="#17181b" stroke="white" stroke-width="3" paint-order="stroke">502.9</text>
-<circle cx="273" cy="168.589" r="3.1" fill="#bb4e3e" stroke="#bb4e3e" stroke-opacity=".35" stroke-width="6" paint-order="stroke"/>
-<text x="285" y="155.589" text-anchor="middle" fill="#17181b" stroke="white" stroke-width="3" paint-order="stroke">375.5</text>
+<rect width="360" height="250" fill="#ffffff"/>
+<text text-anchor="middle" transform="translate(14 109) rotate(-90)" fill="#282828" font-size="13" font-weight="400">VideoMAE-v2 FVD</text>
+<text x="46" y="194.875" text-anchor="end" fill="#6b6866" font-size="12" font-weight="400">350</text>
+<line x1="56" y1="190.375" x2="336" y2="190.375" stroke="#ecebe8" stroke-width="1"/>
+<text x="46" y="156.125" text-anchor="end" fill="#6b6866" font-size="12" font-weight="400">400</text>
+<line x1="56" y1="151.625" x2="336" y2="151.625" stroke="#ecebe8" stroke-width="1"/>
+<text x="46" y="117.375" text-anchor="end" fill="#6b6866" font-size="12" font-weight="400">450</text>
+<line x1="56" y1="112.875" x2="336" y2="112.875" stroke="#ecebe8" stroke-width="1"/>
+<text x="46" y="78.625" text-anchor="end" fill="#6b6866" font-size="12" font-weight="400">500</text>
+<line x1="56" y1="74.125" x2="336" y2="74.125" stroke="#ecebe8" stroke-width="1"/>
+<text x="46" y="39.875" text-anchor="end" fill="#6b6866" font-size="12" font-weight="400">550</text>
+<line x1="56" y1="35.375" x2="336" y2="35.375" stroke="#ecebe8" stroke-width="1"/>
+<line x1="100" y1="16" x2="100" y2="202" stroke="#ecebe8" stroke-width="1"/>
+<line x1="100" y1="202" x2="100" y2="206" stroke="#c9c8c5" stroke-width="1"/>
+<text x="100" y="220" text-anchor="middle" fill="#6b6866" font-size="12" font-weight="400">Frame (8 × 8)</text>
+<line x1="196" y1="16" x2="196" y2="202" stroke="#ecebe8" stroke-width="1"/>
+<line x1="196" y1="202" x2="196" y2="206" stroke="#c9c8c5" stroke-width="1"/>
+<text x="196" y="220" text-anchor="middle" fill="#6b6866" font-size="12" font-weight="400">4 × 4</text>
+<line x1="292" y1="16" x2="292" y2="202" stroke="#ecebe8" stroke-width="1"/>
+<line x1="292" y1="202" x2="292" y2="206" stroke="#c9c8c5" stroke-width="1"/>
+<text x="292" y="220" text-anchor="middle" fill="#6b6866" font-size="12" font-weight="400">1 × 1</text>
+<line x1="56" y1="16" x2="56" y2="202" stroke="#c9c8c5" stroke-width="1.1"/>
+<line x1="56" y1="202" x2="336" y2="202" stroke="#c9c8c5" stroke-width="1.1"/>
+<text x="196" y="244" text-anchor="middle" fill="#282828" font-size="13" font-weight="400">Tile size (latent tokens)</text>
+<line x1="100" y1="53.5774" x2="196" y2="71.8454" stroke="#0155BF" stroke-width="2.3"/>
+<line x1="196" y1="71.8454" x2="292" y2="170.602" stroke="#0155BF" stroke-width="2.3"/>
+<circle cx="100" cy="53.5774" r="3.6" fill="#0155BF" stroke="#ffffff" stroke-width="2"/>
+<text x="100" y="42.5774" text-anchor="middle" fill="#282828" font-size="12" font-weight="500" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">526.5</text>
+<circle cx="196" cy="71.8454" r="3.6" fill="#0155BF" stroke="#ffffff" stroke-width="2"/>
+<text x="196" y="60.8454" text-anchor="middle" fill="#282828" font-size="12" font-weight="500" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">502.9</text>
+<circle cx="292" cy="170.602" r="3.6" fill="#0155BF" stroke="#ffffff" stroke-width="2"/>
+<text x="300" y="159.602" text-anchor="middle" fill="#282828" font-size="12" font-weight="500" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">375.5</text>
 </svg>

@@ -5,124 +5,156 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#ffffff">
-  <title>CausalOne · Toward Fully Causal, One-Step Video Generation</title>
-  <meta name="description" content="How can a video model generate the next frame in one pass using only the frames so far? We study residual prediction and Best-of-K training in a causal transformer.">
+  <title>Toward Fully Causal, One-Step Video Generation</title>
+  <meta name="description" content="We propose CausalOne, a principled and effective framework to make pure causal, autoregressive, one-step video generation work through frame residual prediction, Best-of-K training, and increased effective depth.">
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-  <link rel="preload" as="font" href="assets/source-serif-4.woff2" type="font/woff2" crossorigin>
-  <link rel="preload" as="font" href="assets/figtree.woff2" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/iowan-old-style_regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/iowan-old-style_bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/GT-America-Standard-Regular.latin.902b7d02c7347949.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
-  <noscript><style>.hint,.scene-name .icon{display:none}.case figcaption{position:static;clip-path:none;width:auto;height:auto;font-size:14px}</style></noscript>
+  <noscript><style>.hint,.scene-name .icon{display:none}.case figcaption{position:static;clip-path:none;width:auto;height:auto;font-size:13px}</style></noscript>
   <script defer src="page.js"></script>
 </head>
 <body id="top">
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <symbol id="expand" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7"/></symbol>
   <symbol id="pause" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4h5v16H5zM14 4h5v16h-5z"/></symbol>
-  <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l13-8Z"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4v16l13-8Z"/></symbol>
   <symbol id="focus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
   <symbol id="right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
 </svg>
-<main>
-  <article>
-    <header>
-      <h1>Toward Fully Causal, <span>One-Step</span> Video Generation</h1>
-      <p class="subtitle">Generating each successive frame in a single forward pass, without iterative denoising or access to future frames.</p>
-      <p class="byline"><strong>CausalOne</strong> <span aria-hidden="true">·</span> <a href="#video">Examples</a> <span class="divider" aria-hidden="true">·</span> <span class="releases">Paper, code, data and model weights coming soon.</span></p>
-    </header>
-    <p>A ball is about to bounce. From the frames so far, it could go left or right. Each training clip shows only one outcome. How can a model learn to generate either bounce in a single pass?</p>
-    <p>We study this question with CausalOne, a causal transformer. It uses the frame history and a fresh draw of noise to predict what changes next. We add the predicted change to the current encoded frame and feed the result back into the model. This is <em>autoregressive</em> generation. Each new frame extends the sequence, and earlier frames stay fixed.</p>
-    <figure id="method">
-      <picture>
-        <source media="(max-width: 660px)" srcset="assets/architecture-mobile.svg">
-        <img class="architecture" src="assets/architecture.svg" alt="The transformer uses the frame history and Gaussian noise to predict changes to all 64 tokens at once. Adding these changes to the current frame gives the next frame.">
-      </picture>
-      <figcaption><b>Figure 1.</b> (a) We encode each frame independently as an 8 × 8 grid of tokens. (b) In one forward pass, the transformer predicts changes to all 64 tokens using only the frames so far and fresh noise.</figcaption>
-    </figure>
-
-    <section id="residual">
-      <h2>Predicting what changes</h2>
-      <p>Imagine filming the bouncing ball with a fixed camera. Subtract one frame from the next and most of the room disappears. What remains shows where the ball was and where it went.</p>
-      <p>During training, we subtract the current encoded frame from the next one. The resulting difference, or <em>residual</em>, is what CausalOne learns to predict.</p>
-      <p>The residual still has 64 tokens, but a few numbers describing the ball’s position and motion can explain most of the change. We expect residuals to vary in fewer independent ways than whole frames do. That is the intuition behind a lower <em>intrinsic dimension</em>.</p>
-    </section>
-
-    <section id="mean">
-      <h2>The trouble with a single guess</h2>
-      <p>Suppose the ball is equally likely to bounce one unit left or one unit right. If we minimize the average squared error in its displacement, our best guess is zero. Yet the ball always moves.</p>
-      <p>The same problem shows up when we predict an image. If we average the two possible frames pixel by pixel, we get two faint balls.</p>
-      <img class="mean-example" src="assets/ball-average.svg" alt="Half of a frame with a dark ball on the left plus half of one with it on the right gives a frame with two gray balls.">
-      <p>Why not give the network random noise to help it choose a direction? The noise is independent of the recorded bounce. If we score every guess separately by squared error, the model minimizes its expected loss by ignoring the noise and predicting the average.</p>
-    </section>
-
-    <section id="diffusion">
-      <h2>Why does squared error work for diffusion?</h2>
-      <p>Our Wan2.2 diffusion baseline also uses squared error. The key difference is what the model sees during training. A noisy version of the recorded clip can still carry information about which way the ball bounced.</p>
-      <p>We train it with <a href="https://arxiv.org/abs/2210.02747">flow matching</a>. We keep the first frame fixed and encode the next 16 frames together as <i>y</i>. We mix <i>y</i> with Gaussian noise <i>ε</i> at a random noise level <i>s</i>.</p>
-      <p class="equation" role="math" aria-label="y sub s equals one minus s times y, plus s times epsilon"><i>y</i><sub>s</sub> = (1 − <i>s</i>)<i>y</i> + <i>sε</i></p>
-      <p>At <i>s</i> = 0 we have the recorded clip. At <i>s</i> = 1 we have pure noise. The rate of change as <i>s</i> increases is <i>ε</i> − <i>y</i>. This is the <em>velocity</em> the model learns to predict, given the first frame, the noisy clip <i>y</i><sub>s</sub> and the noise level <i>s</i>.</p>
-      <p>To generate a clip, we start with noise and move from <i>s</i> = 1 to <i>s</i> = 0 in 100 <a href="https://arxiv.org/abs/2209.03003">Euler steps</a>. At each step we predict the velocity and subtract one hundredth of it from the current clip. All 16 frames being generated can influence one another throughout this process.</p>
-      <p>Squared error still favors an average. Here it is the average velocity for the <em>current noisy clip</em>. Once a leftward bounce starts to appear, that information guides the next update. A different noise sample can lead to a rightward bounce.</p>
-    </section>
-
-    <section id="best-of-k">
-      <h2>Four guesses during training, one at inference</h2>
-      <p>CausalOne sees only the frame history and independent noise. How can we give it a reason to use that noise?</p>
-      <p>For the same frame history, we draw four independent noise samples and predict four candidate residuals. We compare each candidate with the recorded residual and use the smallest mean squared error as the loss. This is <em>Best-of-K</em> with <i>K</i> = 4.</p>
-      <p>For the ball, always predicting zero movement gives a squared error of 1. Now let each guess independently pick left or right with equal probability. If any guess matches the bounce, the loss is zero. All four miss with probability (½)⁴ = 1/16. In that case, every guess is two units off, so the squared error is 4. The expected loss falls to 4/16 = 0.25.</p>
-      <p>The loss now rewards the model for learning both directions. At generation time, we draw noise once and use the resulting prediction directly.</p>
-    </section>
-
-    <section id="depth">
-      <h2>Refinement within one pass</h2>
-      <p>A diffusion model can refine a clip over many denoising steps. Can successive layers of a transformer refine the next frame within a single forward pass?</p>
-      <p>Our small transformer has 16 layers. Its <em>effective depth</em> depends on how many of these layers contribute to refining the prediction.</p>
-      <p>In our standard transformer, each layer adds its output to a running sum. To increase effective depth, we also tried <a href="https://arxiv.org/abs/2603.15031">attention residuals</a>. They let each layer learn how much weight to give earlier outputs. This change was separate from the models compared below.</p>
-    </section>
-
-    <section id="results">
-      <h2>How does CausalOne compare with diffusion?</h2>
-      <p>We trained two small transformers from scratch on the same mix of videos. Given one frame, each generates 16 more. CausalOne makes 16 forward passes, each predicting one new frame. Wan2.2 makes 100 passes over the clip. Each pass covers a different amount of video, so these counts alone cannot tell us which model is faster.</p>
-      <p>We compare generated clips with held-out recordings using <a href="https://arxiv.org/abs/1812.01717">Fréchet Video Distance</a> (FVD). We use VideoMAE-v2 to extract features from each clip. Lower FVD indicates a closer match between the two feature distributions.</p>
-      <figure id="models" class="plot">
-        <picture>
-          <source media="(max-width: 520px)" srcset="assets/model-comparison-mobile.svg">
-          <img src="assets/model-comparison.svg" alt="At 10,000 and 20,000 training steps, VideoMAE-v2 FVD is 562.9 and 526.5 for CausalOne and 781.4 and 609.6 for Wan2.2.">
-        </picture>
-        <figcaption><b>Figure 2.</b> The first evaluation was at 10,000 steps. At 20,000 steps, CausalOne scored 526.5 with whole-frame Best-of-4, compared with 609.6 for Wan2.2.</figcaption>
-      </figure>
-      <p>The two models do different amounts of work per training step. By step 20,000, CausalOne had used 15.4 times as much training compute as Wan2.2. The baseline reached a similar FVD of 522.0 at step 30,000. The ranking at 20,000 steps also depends on the feature encoder. Using I3D favors Wan2.2.</p>
-    </section>
-
-    <section id="patches">
-      <h2>A different winner for each patch</h2>
-      <p>Imagine two balls bouncing independently. One guess tracks the first ball closely. Another tracks the second. Choosing a single winner for the whole frame discards one of those useful predictions.</p>
-      <p>With <em>patch-wise Best-of-K</em>, we choose the closest guess for each tile and average the winning errors. Dividing the 8 × 8 grid into four 4 × 4 tiles lets each tile have its own winner. With 1 × 1 tiles, every token gets its own winner.</p>
-      <figure id="tiles" class="plot">
-        <picture>
-          <source media="(max-width: 520px)" srcset="assets/tile-size-mobile.svg">
-          <img src="assets/tile-size.svg" alt="At 20,000 steps, VideoMAE-v2 FVD falls from 526.5 with a whole-frame winner to 502.9 for 4 by 4 tiles and 375.5 for 1 by 1 tiles.">
-        </picture>
-        <figcaption><b>Figure 3.</b> At 20,000 steps, one winner per token lowered FVD by 28.7% relative to one winner per frame. All three runs used four guesses and the same training compute.</figcaption>
-      </figure>
-      <p>The tile size affects only how we compute the training loss. At generation time, the transformer still predicts all 64 token changes together in one pass.</p>
-    </section>
-
-    <section id="video" aria-labelledby="gallery-title">
-      <h2 id="gallery-title">Do objects stay intact from frame to frame?</h2>
-      <p>When a gripper touches an object, does the object keep its shape? Even a low FVD can hide a disappearing object or a broken joint.</p>
-      <p>Each pair starts from the same image. <span class="hint">Select a scene for a closer look or turn on highlights to see which details to follow.</span></p>
-    <div class="section-head">
-      <div class="transport" hidden>
-        <button type="button" class="toggle"><svg class="icon" aria-hidden="true"><use href="#pause"/></svg><span>Pause all</span></button>
-        <input type="range" aria-label="Frame for all comparisons" min="0" max="16" step="1" value="0">
-        <output aria-live="off">00 / 16</output>
-        <button type="button" class="marks" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#focus"/></svg>Highlights</button>
+<div id="wrapper">
+  <main id="main" class="post">
+    <div class="post-heading">
+      <h1 class="post-title">Toward Fully Causal, One-Step Video Generation</h1>
+      <div class="publish-metadata">
+        <span class="author">CausalOne</span>
+        <span><a href="#video">Examples</a> · Paper, code, data, and model weights coming soon</span>
       </div>
     </div>
-    <div class="matrix">
-      <div class="row-labels" aria-hidden="true"><span>Wan2.2</span><span>CausalOne</span></div>
-      <div id="examples">
+
+    <div class="post-content-shell">
+      <nav id="left-toc" class="left-toc" aria-label="Table of contents">
+        <ul class="toc-list">
+          <li class="toc-item"><a href="#introduction">Introduction</a></li>
+          <li class="toc-item"><a href="#residual">Predicting what changes</a></li>
+          <li class="toc-item"><a href="#mean">The trouble with a single guess</a></li>
+          <li class="toc-item"><a href="#diffusion">Why squared error works for diffusion</a></li>
+          <li class="toc-item"><a href="#best-of-k">Four guesses during training</a></li>
+          <li class="toc-item"><a href="#depth">Refinement within one pass</a></li>
+          <li class="toc-item"><a href="#results">Comparison with diffusion</a></li>
+          <li class="toc-item"><a href="#patches">A different winner for each patch</a></li>
+          <li class="toc-item"><a href="#video">Do objects stay intact?</a></li>
+          <li class="toc-item"><a href="#sampling">How often does the ball bounce left?</a></li>
+        </ul>
+      </nav>
+
+      <article class="content">
+        <blockquote class="tldr" id="introduction">
+          <p><strong>TL;DR.</strong> We propose a principled and effective framework to make pure causal, autoregressive, one-step video generation work.</p>
+        </blockquote>
+
+        <p>Current video generation models lack two properties required for interactive deployment. They are neither causal at the frame level nor one-step. Standard video diffusion models denoise entire clips with bidirectional attention, while recent streaming variants still generate video in <a href="https://arxiv.org/abs/2611.17336" rel="noopener" target="_blank">multi-frame blocks</a>. Allowing future frames to influence earlier ones within a clip or block mismatches the causal inductive bias of sequential dynamics, as analyzed in <a href="https://arxiv.org/abs/2506.08009" rel="noopener" target="_blank">Self Forcing</a>. At the same time, these models rely on <a href="https://arxiv.org/abs/2602.10095" rel="noopener" target="_blank">multi-step denoising</a>, running many sequential network passes that make real-time generation difficult. Yet closed-loop domains such as robotics demand both real-time responsiveness and frame-by-frame temporal causality. How can we build a video generation model that achieves both frame-level causality and one-step generation?</p>
+
+        <p>Satisfying both properties at once is difficult because each constraint removes a mechanism that existing video models rely on. To enforce causality, discrete autoregressive models quantize frames into tokens and decode them one by one, trading visual fidelity for sequential token prediction. Continuous frame-level models avoid token quantization, yet conditioning on self-generated history introduces exposure bias and compounds errors across rollouts. Achieving <a href="https://arxiv.org/abs/2505.13447" rel="noopener" target="_blank">one-step generation</a> is also hard because future video frames follow a <a href="https://arxiv.org/abs/2607.27372" rel="noopener" target="_blank">multimodal distribution</a>. A single frame history admits many valid future trajectories, while each training clip records just one. Multi-step diffusion models handle this ambiguity by factoring generation into small denoising steps whose noisy intermediate states guide each update toward a single mode. A direct one-step model instead receives clean past frames and independent Gaussian noise, with nothing coupling a noise draw to the recorded outcome. Minimizing a standard reconstruction loss leads the network to ignore the noise and predict the conditional mean across modes. Distinct motions collapse into blurry averages, compounding drift during causal rollouts.</p>
+
+        <p>To make single-step autoregressive video generation work, we build CausalOne around three methods. First, we shift from direct frame prediction to frame residual prediction, modeling inter-frame changes to reduce the intrinsic dimension of the prediction target. Second, we employ a Best-of-K training strategy that scores multiple noise-conditioned candidates and updates the closest match, addressing the mean-prediction issue of single-step generation without extra inference passes. Third, we increase the effective depth of the network, condensing the iterative denoising process of diffusion models into layer-by-layer refinement within a single forward pass. Figure 1 illustrates the resulting CausalOne framework. At each step, a causal transformer predicts the residual from past encoded frames and fresh Gaussian noise in one pass and adds it to the current frame.</p>
+
+        <figure id="method">
+          <picture>
+            <source media="(max-width: 660px)" srcset="assets/architecture-mobile.svg">
+            <img class="architecture" data-zoomable="true" src="assets/architecture.svg" alt="The transformer uses the frame history and Gaussian noise to predict changes to all 64 tokens at once. Adding these changes to the current frame gives the next frame.">
+          </picture>
+          <figcaption><span class="fig-label">Figure 1:</span> (a) We encode each frame independently as an 8&nbsp;×&nbsp;8 grid of tokens. (b) In one forward pass, the transformer predicts changes to all 64 tokens using only the frames so far and fresh noise.</figcaption>
+        </figure>
+
+        <section id="residual">
+          <h2>Predicting what changes</h2>
+          <p>Imagine filming a bouncing ball with a fixed camera. Subtract one frame from the next and most of the room disappears. What remains shows where the ball was and where it went.</p>
+          <p>During training, we subtract the current encoded frame from the next one. The resulting difference, or <em>residual</em>, is what CausalOne learns to predict.</p>
+          <p>The residual still has 64 tokens, but a few numbers describing the ball’s position and motion can explain most of the change. We expect residuals to vary in fewer independent ways than whole frames do. That is the intuition behind a lower <em>intrinsic dimension</em>.</p>
+        </section>
+
+        <section id="mean">
+          <h2>The trouble with a single guess</h2>
+          <p>Suppose the ball is equally likely to bounce one unit left or one unit right. If we minimize the average squared error in its displacement, our best guess is zero. Yet the ball always moves.</p>
+          <p>The same problem shows up when we predict an image. If we average the two possible frames pixel by pixel, we get two faint balls.</p>
+          <figure class="inline-diagram" data-owned-figure="true">
+            <img class="mean-example" src="assets/ball-average.svg" alt="Half of a frame with a dark ball on the left plus half of one with it on the right gives a frame with two gray balls.">
+          </figure>
+          <p>Why not give the network random noise to help it choose a direction? The noise is independent of the recorded bounce. If we score every guess separately by squared error, the model minimizes its expected loss by ignoring the noise and predicting the average.</p>
+        </section>
+
+        <section id="diffusion">
+          <h2>Why does squared error work for diffusion?</h2>
+          <p>Our Wan2.2 diffusion baseline also uses squared error. The key difference is what the model sees during training. A noisy version of the recorded clip can still carry information about which way the ball bounced.</p>
+          <p>We train it with <a href="https://arxiv.org/abs/2210.02747" rel="noopener" target="_blank">flow matching</a>. We keep the first frame fixed and encode the next 16 frames together as <i>y</i>. We mix <i>y</i> with Gaussian noise <i>ε</i> at a random noise level <i>s</i>.</p>
+          <p class="equation" role="math" aria-label="y sub s equals one minus s times y, plus s times epsilon"><i>y</i><sub>s</sub> = (1 − <i>s</i>)<i>y</i> + <i>sε</i></p>
+          <p>At <i>s</i> = 0 we have the recorded clip. At <i>s</i> = 1 we have pure noise. The rate of change as <i>s</i> increases is <i>ε</i> − <i>y</i>. This is the <em>velocity</em> the model learns to predict, given the first frame, the noisy clip <i>y</i><sub>s</sub> and the noise level <i>s</i>.</p>
+          <p>To generate a clip, we start with noise and move from <i>s</i> = 1 to <i>s</i> = 0 in 100 <a href="https://arxiv.org/abs/2209.03003" rel="noopener" target="_blank">Euler steps</a>. At each step we predict the velocity and subtract one hundredth of it from the current clip. All 16 frames being generated can influence one another throughout this process.</p>
+          <p>Squared error still favors an average. Here it is the average velocity for the <em>current noisy clip</em>. Once a leftward bounce starts to appear, that information guides the next update. A different noise sample can lead to a rightward bounce.</p>
+        </section>
+
+        <section id="best-of-k">
+          <h2>Four guesses during training, one at inference</h2>
+          <p>CausalOne sees only the frame history and independent noise. How can we give it a reason to use that noise?</p>
+          <p>For the same frame history, we draw four independent noise samples and predict four candidate residuals. We compare each candidate with the recorded residual and use the smallest mean squared error as the loss. This is <em>Best-of-K</em> with <i>K</i> = 4.</p>
+          <p>For the ball, always predicting zero movement gives a squared error of 1. Now let each guess independently pick left or right with equal probability. If any guess matches the bounce, the loss is zero. All four miss with probability (½)⁴ = 1/16. In that case, every guess is two units off, so the squared error is 4. The expected loss falls to 4/16 = 0.25.</p>
+          <p>The loss now rewards the model for learning both directions. At generation time, we draw noise once and use the resulting prediction directly.</p>
+        </section>
+
+        <section id="depth">
+          <h2>Refinement within one pass</h2>
+          <p>A diffusion model can refine a clip over many denoising steps. Can successive layers of a transformer refine the next frame within a single forward pass?</p>
+          <p>Our small transformer has 16 layers. Its <em>effective depth</em> depends on how many of these layers contribute to refining the prediction.</p>
+          <p>In our standard transformer, each layer adds its output to a running sum. To increase effective depth, we also tried <a href="https://arxiv.org/abs/2603.15031" rel="noopener" target="_blank">attention residuals</a>. They let each layer learn how much weight to give earlier outputs. This change was separate from the models compared below.</p>
+        </section>
+
+        <section id="results">
+          <h2>How does CausalOne compare with diffusion?</h2>
+          <p>We trained two small transformers from scratch on the same mix of videos. Given one frame, each generates 16 more. CausalOne makes 16 forward passes, each predicting one new frame. Wan2.2 makes 100 passes over the clip. Each pass covers a different amount of video, so these counts alone cannot tell us which model is faster.</p>
+          <p>We compare generated clips with held-out recordings using <a href="https://arxiv.org/abs/1812.01717" rel="noopener" target="_blank">Fréchet Video Distance</a> (FVD). We use VideoMAE-v2 to extract features from each clip. Lower FVD indicates a closer match between the two feature distributions.</p>
+          <figure id="models" class="plot">
+            <picture>
+              <source media="(max-width: 520px)" srcset="assets/model-comparison-mobile.svg">
+              <img data-zoomable="true" src="assets/model-comparison.svg" alt="At 10,000 and 20,000 training steps, VideoMAE-v2 FVD is 562.9 and 526.5 for CausalOne and 781.4 and 609.6 for Wan2.2.">
+            </picture>
+            <figcaption><span class="fig-label">Figure 2:</span> The first evaluation was at 10,000 steps. At 20,000 steps, CausalOne scored 526.5 with whole-frame Best-of-4, compared with 609.6 for Wan2.2.</figcaption>
+          </figure>
+          <p>The two models do different amounts of work per training step. By step 20,000, CausalOne had used 15.4 times as much training compute as Wan2.2. The baseline reached a similar FVD of 522.0 at step 30,000. The ranking at 20,000 steps also depends on the feature encoder. Using I3D favors Wan2.2.</p>
+        </section>
+
+        <section id="patches">
+          <h2>A different winner for each patch</h2>
+          <p>Imagine two balls bouncing independently. One guess tracks the first ball closely. Another tracks the second. Choosing a single winner for the whole frame discards one of those useful predictions.</p>
+          <p>With <em>patch-wise Best-of-K</em>, we choose the closest guess for each tile and average the winning errors. Dividing the 8&nbsp;×&nbsp;8 grid into four 4&nbsp;×&nbsp;4 tiles lets each tile have its own winner. With 1&nbsp;×&nbsp;1 tiles, every token gets its own winner.</p>
+          <figure id="tiles" class="plot">
+            <picture>
+              <source media="(max-width: 520px)" srcset="assets/tile-size-mobile.svg">
+              <img data-zoomable="true" src="assets/tile-size.svg" alt="At 20,000 steps, VideoMAE-v2 FVD falls from 526.5 with a whole-frame winner to 502.9 for 4 by 4 tiles and 375.5 for 1 by 1 tiles.">
+            </picture>
+            <figcaption><span class="fig-label">Figure 3:</span> At 20,000 steps, one winner per token lowered FVD by 28.7% relative to one winner per frame. All three runs used four guesses and the same training compute.</figcaption>
+          </figure>
+          <p>The tile size affects only how we compute the training loss. At generation time, the transformer still predicts all 64 token changes together in one pass.</p>
+        </section>
+
+        <section id="video" aria-labelledby="gallery-title">
+          <h2 id="gallery-title">Do objects stay intact from frame to frame?</h2>
+          <p>When a gripper touches an object, does the object keep its shape? Even a low FVD can hide a disappearing object or a broken joint.</p>
+          <p>Each pair starts from the same image. <span class="hint">Select a scene for a closer look or turn on highlights to see which details to follow.</span></p>
+          <div class="gallery-block" data-toc-collision="true">
+            <div class="section-head">
+              <div class="transport" hidden>
+                <button type="button" class="toggle"><svg class="icon" aria-hidden="true"><use href="#pause"/></svg><span>Pause all</span></button>
+                <input type="range" aria-label="Frame for all comparisons" min="0" max="16" step="1" value="0">
+                <output aria-live="off">00 / 16</output>
+                <button type="button" class="marks" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#focus"/></svg>Highlights</button>
+              </div>
+            </div>
+            <div class="matrix">
+              <div class="row-labels" aria-hidden="true"><span>Wan2.2</span><span>CausalOne</span></div>
+              <div id="examples">
       <!-- BEGIN EXAMPLES -->
         <figure class="case" id="panel-dice" style="--poster:16">
           <button class="scene" type="button" aria-label="Expand Dice comparison" aria-describedby="caption-dice" aria-haspopup="dialog" disabled>
@@ -255,31 +287,44 @@
           <figcaption id="caption-jars">By frame 10, the wrist view has blurred in Wan2.2. In CausalOne, the yellow lid is still easy to distinguish from the two white ones.</figcaption>
         </figure>
       <!-- END EXAMPLES -->
-      </div>
-    </div>
-      <p>These five FineART scenes show an earlier version of CausalOne. It preserves fine details in these examples, though it also predicts less motion in several clips.</p>
-    </section>
+              </div>
+            </div>
+          </div>
+          <p>These five FineART scenes show an earlier version of CausalOne. It preserves fine details in these examples, though it also predicts less motion in several clips.</p>
+        </section>
 
-    <section id="sampling">
-      <h2>How often does the ball bounce left?</h2>
-      <p>Choosing a winner for each token lowered FVD without adding a second pass. But neither FVD nor a sharp frame tells us whether the model generates each outcome as often as it occurs.</p>
-      <p>Suppose the ball bounces left nine times out of ten. Best-of-K rewards the model for covering both directions. To test whether it learns the odds as well, we could replay the same lead-up to the bounce 100 times, drawing fresh noise each time. Would the ball go left about 90 times?</p>
-    </section>
+        <section id="sampling">
+          <h2>How often does the ball bounce left?</h2>
+          <p>Choosing a winner for each token lowered FVD without adding a second pass. But neither FVD nor a sharp frame tells us whether the model generates each outcome as often as it occurs.</p>
+          <p>Suppose the ball bounces left nine times out of ten. Best-of-K rewards the model for covering both directions. To test whether it learns the odds as well, we could replay the same lead-up to the bounce 100 times, drawing fresh noise each time. Would the ball go left about 90 times?</p>
+        </section>
+      </article>
+    </div>
 
-  </article>
-</main>
-  <dialog aria-labelledby="scene-title">
-    <div class="dialog-head">
-      <h2 id="scene-title"></h2>
-      <button type="button" class="close" aria-label="Close comparison" autofocus><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
+    <div class="paginator">
+      <span></span>
+      <a href="#top" id="back-to-top" class="link" title="Go to top">back to top</a>
+      <span></span>
     </div>
-    <div id="comparison"></div>
-    <div class="dialog-controls">
-      <button type="button" class="prev" aria-label="Previous scene"><svg class="icon" aria-hidden="true"><use href="#left"/></svg></button>
-      <div id="dialog-transport"></div>
-      <button type="button" class="next" aria-label="Next scene"><svg class="icon" aria-hidden="true"><use href="#right"/></svg></button>
-    </div>
-    <p id="observation" aria-live="polite"></p>
-  </dialog>
+  </main>
+</div>
+
+<dialog id="scene-dialog" aria-labelledby="scene-title">
+  <div class="dialog-head">
+    <h2 id="scene-title"></h2>
+    <button type="button" class="close" aria-label="Close comparison" autofocus><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
+  </div>
+  <div id="comparison"></div>
+  <div class="dialog-controls">
+    <button type="button" class="prev" aria-label="Previous scene"><svg class="icon" aria-hidden="true"><use href="#left"/></svg></button>
+    <div id="dialog-transport"></div>
+    <button type="button" class="next" aria-label="Next scene"><svg class="icon" aria-hidden="true"><use href="#right"/></svg></button>
+  </div>
+  <p id="observation" aria-live="polite"></p>
+</dialog>
+
+<div id="zoom-overlay" class="zoom-overlay" hidden role="dialog" aria-modal="true" aria-label="Zoomed figure">
+  <img id="zoom-image" alt="">
+</div>
 </body>
 </html>
