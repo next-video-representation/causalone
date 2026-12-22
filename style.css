@@ -206,9 +206,9 @@ a:visited {
 }
 #main.post .post-cover {
   text-align: center;
-  margin: 2rem auto 2.35rem;
+  margin: 3.25rem auto 3.6rem;
   width: 100%;
-  max-width: 800px;
+  max-width: 780px;
 }
 #main.post .post-cover figure {
   margin: 0;
@@ -219,7 +219,7 @@ a:visited {
 #main.post .post-cover .cover-image {
   display: block;
   width: 100%;
-  max-width: 800px;
+  max-width: 780px;
   height: auto;
   margin: 0 auto;
   -webkit-user-drag: none;
@@ -231,9 +231,10 @@ a:visited {
 #main.post .post-cover figcaption {
   display: block;
   width: 100%;
-  margin: var(--post-caption-gap) auto 0;
+  max-width: 660px;
+  margin: 1.15rem auto 0;
   font-size: var(--post-caption-font-size);
-  line-height: 1.4;
+  line-height: 1.45;
   font-family: var(--font-sans);
   font-weight: 400;
   text-align: left;
@@ -247,12 +248,15 @@ a:visited {
   font-family: var(--font-serif);
   font-size: 1.875rem;
   font-weight: 600;
-  line-height: 1.4;
+  line-height: 1.38;
   letter-spacing: normal;
   color: var(--fg);
-  max-width: 710px;
+  max-width: 780px;
   margin: 1.5rem auto 0;
   text-wrap: balance;
+}
+#main.post .post-title .nowrap {
+  white-space: nowrap;
 }
 #main.post .post-heading .publish-metadata {
   display: flex;
@@ -261,7 +265,7 @@ a:visited {
   color: var(--fg3);
   font-family: var(--font-sans);
   font-size: 15px;
-  line-height: 17px;
+  line-height: 1.45;
   margin-top: 1rem;
 }
 #main.post .post-heading .publish-metadata .author {
@@ -276,8 +280,9 @@ a:visited {
 }
 #main.post .post-heading .publish-metadata > span {
   display: inline-block;
-  padding-top: 0.6em;
+  padding-top: 0.55em;
   font-family: var(--font-sans);
+  text-wrap: balance;
 }
 #main.post .post-heading .publish-metadata a {
   color: inherit;
@@ -900,6 +905,9 @@ dialog .toggle {
   #main.post .post-title {
     font-size: 1.65rem;
   }
+  #main.post .post-cover {
+    margin: 2.25rem auto 2.5rem;
+  }
   #main.post article.content h2 {
     font-size: 1.32rem;
     margin-top: 2.5rem;
@@ -968,6 +976,20 @@ dialog .toggle {
     flex-basis: 100%;
     order: 4;
     height: 24px;
+  }
+}
+
+@media (max-width: 520px) {
+  #wrapper {
+    padding-top: 1.5rem;
+  }
+  #main.post .post-title {
+    font-size: 1.46rem;
+    line-height: 1.32;
+    margin-top: 0.75rem;
+  }
+  #main.post .post-cover {
+    margin: 1.85rem auto 2rem;
   }
 }
 
