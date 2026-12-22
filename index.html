@@ -6,14 +6,15 @@
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#ffffff">
   <title>Toward Fully Causal, One-Step Video Generation</title>
-  <meta name="description" content="We propose CausalOne, a principled and effective framework to make pure causal, autoregressive, one-step video generation work through frame residual prediction, Best-of-K training, and increased effective depth.">
+  <meta name="description" content="CausalOne generates each video frame in a single causal forward pass using frame residual prediction, Best-of-K training, and depth-wise attention residuals.">
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/iowan-old-style_regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/iowan-old-style_bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/GT-America-Standard-Regular.latin.902b7d02c7347949.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20261222-2">
+  <style>.scene{-webkit-appearance:none;appearance:none;display:block;width:100%}.viewport{display:block;width:100%;aspect-ratio:1/1;position:relative;overflow:hidden}#main.post article.content .viewport>img,dialog .viewport>img,.viewport>img{position:absolute;top:0;width:1700%!important;min-width:1700%!important;max-width:none!important;height:100%!important;aspect-ratio:auto!important}#main.post article.content .viewport>svg,dialog .viewport>svg,.viewport>svg{display:block!important;position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}</style>
   <noscript><style>.hint,.scene-name .icon{display:none}.case figcaption{position:static;clip-path:none;width:auto;height:auto;font-size:13px}</style></noscript>
-  <script defer src="page.js"></script>
+  <script defer src="page.js?v=20261222-2"></script>
 </head>
 <body id="top">
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -38,9 +39,9 @@
       <figure id="method">
         <picture>
           <source media="(max-width: 660px)" srcset="assets/architecture-mobile.svg">
-          <img class="architecture cover-image" data-zoomable="true" src="assets/architecture.svg" loading="eager" fetchpriority="high" alt="The transformer uses the frame history and Gaussian noise to predict changes to all 64 tokens at once. Adding these changes to the current frame gives the next frame.">
+          <img class="architecture cover-image" data-zoomable="true" src="assets/architecture.svg" loading="eager" fetchpriority="high" alt="The causal transformer uses past encoded frames and Gaussian noise to predict changes to all 64 tokens at once. Adding these changes to the current frame produces the next frame.">
         </picture>
-        <figcaption><span class="fig-label">Figure 1:</span> (a) We encode each frame independently as an 8&nbsp;×&nbsp;8 grid of tokens. (b) In one forward pass, the transformer predicts changes to all 64 tokens using only the frames so far and fresh noise.</figcaption>
+        <figcaption><span class="fig-label">Figure 1.</span> (a) We encode each frame as an 8&nbsp;×&nbsp;8 grid of 64 latent tokens without mixing information across frames. (b) In one forward pass, the causal transformer uses past frames and Gaussian noise to predict the next-frame residual and adds that residual to the current frame.</figcaption>
       </figure>
     </div>
 
@@ -59,100 +60,99 @@
 
       <article class="content">
         <blockquote class="tldr" id="introduction">
-          <p><strong>TL;DR.</strong> We propose a principled and effective framework to make pure causal, autoregressive, one-step video generation work.</p>
+          <p><strong>TL;DR.</strong> We introduce CausalOne, a method for causal, frame-by-frame video generation in one forward pass per frame.</p>
         </blockquote>
 
-        <p>Current diffusion-based video generation models lack two properties required for practical world models. <strong>They do not enforce pure frame-level causality, and they require multiple denoising steps to render each frame.</strong> Standard video diffusion models denoise entire clips at once with bidirectional attention, so frame <i>t</i> draws on information from future frames such as <i>t</i>&nbsp;+&nbsp;1. Allowing future frames to influence earlier ones violates causal inductive bias and requires generating the full clip at once, ruling out settings where future states are unknown.<label for="sn-1" class="sidenote-number" aria-label="Note 1"></label><input type="checkbox" id="sn-1" class="margin-toggle"><span class="sidenote"><a href="https://arxiv.org/abs/2506.08009" rel="noopener" target="_blank">Self Forcing: Bridging the Train-Test Gap in Autoregressive Video Diffusion</a> (Huang et al, 2025)</span> Even autoregressive diffusion models such as Self Forcing operate on multi-frame latent blocks, coupling frames within each block and delaying per-frame responses until the block completes.<label for="sn-2" class="sidenote-number" aria-label="Note 2"></label><input type="checkbox" id="sn-2" class="margin-toggle"><span class="sidenote"><a href="https://arxiv.org/abs/2611.17336" rel="noopener" target="_blank">Back to Pixels: Lifting Latent Video Diffusion into Pixel Space</a> (Song et al, 2026)</span> At the same time, these models rely on multi-step denoising, running multiple sequential network passes that make real-time generation difficult.<label for="sn-3" class="sidenote-number" aria-label="Note 3"></label><input type="checkbox" id="sn-3" class="margin-toggle"><span class="sidenote"><a href="https://arxiv.org/abs/2602.10095" rel="noopener" target="_blank">Causality in Video Diffusers is Separable from Denoising</a> (Bai et al, 2026)</span> Together, blockwise generation and iterative denoising limit their use in closed-loop domains such as robotics, which demand both real-time responsiveness and frame-by-frame temporal causality. <strong>How can we build a video generation model that achieves both frame-level causality and one-step generation?</strong></p>
+        <p>Current video diffusion models lack two properties needed for world models. <strong>Existing models do not enforce frame-level causality, and each frame requires many denoising steps.</strong> Standard video diffusion models denoise an entire clip at once with bidirectional attention, so frame <i>t</i> attends to future frames such as <i>t</i>&nbsp;+&nbsp;1. Depending on future frames breaks temporal causality and rules out online settings with unknown future inputs.<label for="sn-1" class="sidenote-number" aria-label="Note 1"></label><input type="checkbox" id="sn-1" class="margin-toggle"><span class="sidenote"><a href="https://arxiv.org/abs/2506.08009" rel="noopener" target="_blank">Self Forcing: Bridging the Train-Test Gap in Autoregressive Video Diffusion</a> (Huang et al, 2025)</span> Autoregressive diffusion models such as Self Forcing still predict multi-frame latent blocks. Frames inside one block attend to each other, so the model cannot emit frame <i>t</i> until it decodes the entire block.<label for="sn-2" class="sidenote-number" aria-label="Note 2"></label><input type="checkbox" id="sn-2" class="margin-toggle"><span class="sidenote"><a href="https://arxiv.org/abs/2611.17336" rel="noopener" target="_blank">Back to Pixels: Lifting Latent Video Diffusion into Pixel Space</a> (Song et al, 2026)</span> Both full-clip and blockwise diffusion models also run many sequential denoising passes per output, slowing real-time generation.<label for="sn-3" class="sidenote-number" aria-label="Note 3"></label><input type="checkbox" id="sn-3" class="margin-toggle"><span class="sidenote"><a href="https://arxiv.org/abs/2602.10095" rel="noopener" target="_blank">Causality in Video Diffusers is Separable from Denoising</a> (Bai et al, 2026)</span> Multi-frame blocks and multi-step denoising limit these models in closed-loop tasks such as robot control, where a policy acts at every frame. <strong>How can we train a causal video model to generate each frame in one forward pass?</strong></p>
 
-        <p>A naive combination of frame-level causality and one-step denoising fails in standard video generation. Frame-level causality is hard because consecutive frames share most of their content, yet full-frame prediction forces the model to reconstruct the entire high-dimensional scene at every step. Since each generated frame feeds back as history for future predictions, small errors in reconstructing static details compound over time and degrade the rollout. One-step denoising is also difficult because a single frame history admits a multimodal distribution of valid futures, without intermediate noisy states to guide generation toward one mode.<label for="sn-4" class="sidenote-number" aria-label="Note 4"></label><input type="checkbox" id="sn-4" class="margin-toggle"><span class="sidenote"><a href="https://arxiv.org/abs/2505.13447" rel="noopener" target="_blank">Mean Flows for One-step Generative Modeling</a> (Geng et al, 2025)</span> Because input noise is independent of the recorded target, standard reconstruction losses lead the model to ignore the noise and predict the conditional mean, collapsing distinct motions into blurry averages.<label for="sn-5" class="sidenote-number" aria-label="Note 5"></label><input type="checkbox" id="sn-5" class="margin-toggle"><span class="sidenote"><a href="https://arxiv.org/abs/2607.27372" rel="noopener" target="_blank">Explorative Modeling: Unlocking a Third Pretraining Axis and End-to-End Generation</a> (Gladstone, Ji, and Du, 2026)</span></p>
+        <p>A direct combination of frame-level causality and single-step prediction fails in standard video models. Consecutive video frames share most of their scene content, yet full-frame causal prediction reconstructs the entire frame from scratch at every step. Because each predicted frame enters the conditioning history for later steps, small reconstruction errors in static regions accumulate across the rollout. A single frame history can also lead to several distinct future motions, and a one-step model has no noisy intermediate states to commit to one mode.<label for="sn-4" class="sidenote-number" aria-label="Note 4"></label><input type="checkbox" id="sn-4" class="margin-toggle"><span class="sidenote"><a href="https://arxiv.org/abs/2505.13447" rel="noopener" target="_blank">Mean Flows for One-step Generative Modeling</a> (Geng et al, 2025)</span> With input noise independent of the recorded target, standard squared error trains the predictor to ignore the noise and output a blurry conditional mean.<label for="sn-5" class="sidenote-number" aria-label="Note 5"></label><input type="checkbox" id="sn-5" class="margin-toggle"><span class="sidenote"><a href="https://arxiv.org/abs/2607.27372" rel="noopener" target="_blank">Explorative Modeling: Unlocking a Third Pretraining Axis and End-to-End Generation</a> (Gladstone, Ji, and Du, 2026)</span></p>
 
-        <p>To make single-step autoregressive video generation work, we propose CausalOne, a framework illustrated in Figure 1 that combines three techniques.</p>
+        <p>We introduce CausalOne, a one-step causal video model shown in Figure 1 with three components.</p>
         <ul>
-          <li><strong>With frame residual prediction, we predict the difference between consecutive frames instead of full frames.</strong> Adding the predicted change to the current encoded frame lowers the intrinsic dimension of the target and prevents static details from drifting across rollouts.</li>
-          <li><strong>We use a Best-of-K noise sampling strategy during training to overcome single-step mean collapse.</strong> Generating multiple noise-conditioned candidates per history and updating on the one closest to the target lets noise draws specialize across modes while keeping one-pass inference.</li>
-          <li><strong>We increase the effective depth of the network to condense iterative denoising into a single forward pass.</strong> Letting deeper transformer blocks aggregate and refine earlier layer representations replaces multi-step denoising loops with progressive layer-by-layer refinement inside one pass.</li>
+          <li><strong>Frame residual prediction estimates the difference between consecutive encoded frames instead of reconstructing full frames.</strong> Adding the predicted residual to the current frame lowers the target's intrinsic dimension and keeps static details from drifting over rollouts.</li>
+          <li><strong>Best-of-K noise sampling prevents single-step mean collapse during training while keeping one-pass inference.</strong> For each frame history, we draw <i>K</i> noise samples and update the model only on the candidate closest to the recorded target.</li>
+          <li><strong>Increasing effective network depth lets transformer blocks refine predictions within one forward pass instead of across external denoising steps.</strong> With depth-wise attention residuals, deeper blocks weight and combine normalized earlier layer outputs rather than adding uniform unit updates.</li>
         </ul>
 
         <section id="residual">
           <h2>Frame residual prediction</h2>
-          <p>Consecutive video frames share almost all of their visual content, including background texture, lighting, and stationary objects. Full-frame causal prediction forces the network to regenerate every pixel or latent token from scratch at each step. Because each predicted frame feeds back as conditioning history for the next step, minor reconstruction errors in static regions accumulate and degrade the rollout over time.</p>
-          <p>With frame residual prediction, CausalOne predicts the difference between consecutive encoded frames instead of the full next frame. A frozen autoencoder maps each 128&nbsp;×&nbsp;128 video frame to an 8&nbsp;×&nbsp;8 grid of 64 latent tokens, and the causal transformer outputs a predicted residual <i>r̂</i><sub>t</sub> targeting <i>r</i><sub>t</sub>&nbsp;=&nbsp;<i>x</i><sub>t+1</sub>&nbsp;−&nbsp;<i>x</i><sub>t</sub>. At inference, adding that change directly to the current encoded frame produces the next frame for the rollout.</p>
+          <p>Consecutive video frames share most of their visual content, including static backgrounds and stationary objects. A full-frame causal predictor must regenerate every pixel or latent token from scratch at each step. Feeding each predicted frame back into the conditioning history compounds small reconstruction errors in static regions across a rollout.</p>
+          <p>CausalOne instead predicts the residual between consecutive encoded frames. A frozen image autoencoder maps each 128&nbsp;×&nbsp;128 RGB frame to an 8&nbsp;×&nbsp;8 grid of 64 latent tokens <i>x</i><sub>t</sub>. Given the encoded history <i>x</i><sub>1:t</sub> and Gaussian noise <i>z</i><sub>t</sub>, the causal transformer predicts a residual <i>r̂</i><sub>t</sub> for the target difference <i>r</i><sub>t</sub>&nbsp;=&nbsp;<i>x</i><sub>t+1</sub>&nbsp;−&nbsp;<i>x</i><sub>t</sub>. At inference, we add the predicted residual to the current encoded frame to obtain the next frame.</p>
           <p class="equation" role="math" aria-label="x hat sub t plus 1 equals x sub t plus r hat sub t"><i>x̂</i><sub>t+1</sub> = <i>x</i><sub>t</sub> + <i>r̂</i><sub>t</sub></p>
           <figure id="fig-residual" class="contrib-figure">
             <picture>
               <source media="(max-width: 660px)" srcset="assets/residual-prediction-mobile.svg">
               <img data-zoomable="true" src="assets/residual-prediction.svg" alt="Panel a subtracts consecutive 8 by 8 latent grids so static background tokens cancel and only moving object tokens remain. Panel b shows two rollout steps along an identity skip path where each causal transformer adds only the predicted residual.">
             </picture>
-            <figcaption><span class="fig-label">Figure 2:</span> (a) Subtracting consecutive encoded frames cancels static background tokens, isolating sparse motion in the residual target <i>r</i><sub>t</sub>. (b) An identity skip path carries unchanged scene content across rollout steps, so each causal transformer pass predicts only the inter-frame update.</figcaption>
+            <figcaption><span class="fig-label">Figure 2.</span> (a) Subtracting consecutive encoded frames cancels static background tokens and leaves sparse motion in the residual target <i>r</i><sub>t</sub>. (b) An identity skip path carries unchanged tokens across rollout steps while each causal transformer pass predicts only the inter-frame residual.</figcaption>
           </figure>
-          <p>Figure 2(a) illustrates this decomposition on an 8&nbsp;×&nbsp;8 latent grid when a small object shifts to the right. Static background tokens cancel out in <i>r</i><sub>t</sub>, concentrating nonzero variation on the vacated and newly occupied cells. Isolating motion lowers the intrinsic dimension of the prediction target, allowing the transformer to devote its capacity to dynamics rather than full-scene reconstruction.<label for="sn-6" class="sidenote-number" aria-label="Note 6"></label><input type="checkbox" id="sn-6" class="margin-toggle"><span class="sidenote"><a href="https://arxiv.org/abs/2511.13720" rel="noopener" target="_blank">Back to Basics: Let Denoising Generative Models Denoise</a> (Li and He, 2025)</span> Along the identity skip path in Figure 2(b), unchanged details pass straight through to subsequent steps, preventing static scene content from drifting during autoregression.</p>
+          <p>Figure 2(a) shows <i>r</i><sub>t</sub> on an 8&nbsp;×&nbsp;8 grid as a small object moves right. Static background tokens cancel to zero in <i>r</i><sub>t</sub>, leaving nonzero values only at the cells the object leaves and enters. Predicting sparse residuals lowers the target's intrinsic dimension, letting the transformer focus on motion.<label for="sn-6" class="sidenote-number" aria-label="Note 6"></label><input type="checkbox" id="sn-6" class="margin-toggle"><span class="sidenote"><a href="https://arxiv.org/abs/2511.13720" rel="noopener" target="_blank">Back to Basics: Let Denoising Generative Models Denoise</a> (Li and He, 2025)</span> Along the identity skip path in Figure 2(b), unchanged tokens carry forward across steps and prevent static background drift.</p>
         </section>
 
         <section id="best-of-k">
           <h2>Best-of-K noise sampling</h2>
-          <p>Isolating the frame residual simplifies the prediction target, yet direct one-step regression still fails when multiple future motions are plausible from the same history. Multi-step diffusion and flow-matching models also train with squared error, yet they observe a partially noised target clip during training that already signals which trajectory occurred.<label for="sn-7" class="sidenote-number" aria-label="Note 7"></label><input type="checkbox" id="sn-7" class="margin-toggle"><span class="sidenote"><a href="https://arxiv.org/abs/2210.02747" rel="noopener" target="_blank">Flow Matching for Generative Modeling</a> (Lipman et al, 2022)</span> In contrast, a one-step causal model receives only clean past frames <i>x</i><sub>1:t</sub> and fresh Gaussian noise <i>z</i><sub>t</sub>&nbsp;∼&nbsp;𝒩(0,&nbsp;<i>I</i>) injected through adaptive normalization, with no intermediate noisy state to disambiguate the future.</p>
-          <p>Under standard single-sample regression (<i>K</i>&nbsp;=&nbsp;1), the noise sample is statistically independent of the recorded target <i>r</i><sub>t</sub>. Consequently, minimizing expected squared error encourages the network to ignore <i>z</i><sub>t</sub> and output the conditional mean across valid futures. As shown in Figure 3(a), when a ball is equally likely to move left or right, the single-sample predictor averages both trajectories into a blurry frame containing two faint ghost balls.</p>
+          <p>Residual prediction removes static background reconstruction, yet one-step regression still fails if one frame history has several plausible future motions. Multi-step diffusion and flow-matching models also train with squared error, but each training step conditions on a noised copy of the recorded target clip.<label for="sn-7" class="sidenote-number" aria-label="Note 7"></label><input type="checkbox" id="sn-7" class="margin-toggle"><span class="sidenote"><a href="https://arxiv.org/abs/2210.02747" rel="noopener" target="_blank">Flow Matching for Generative Modeling</a> (Lipman et al, 2022)</span> At intermediate noise levels, that noisy input carries information about which motion occurred in the recording. A one-step causal model instead receives only clean past frames <i>x</i><sub>1:t</sub> and fresh Gaussian noise <i>z</i><sub>t</sub>&nbsp;∼&nbsp;𝒩(0,&nbsp;<i>I</i>) injected through adaptive layer normalization. No intermediate noisy frame tells the predictor which future branch the recording followed.</p>
+          <p>In single-sample regression with <i>K</i>&nbsp;=&nbsp;1, the noise draw <i>z</i><sub>t</sub> is independent of the recorded residual <i>r</i><sub>t</sub>. A predictor trained with expected squared error on one sample minimizes its loss by ignoring <i>z</i><sub>t</sub> and outputting the conditional mean. Figure 3(a) shows a ball that can move left or right with equal probability. The single-sample predictor averages both outcomes into two faint copies of the ball.</p>
           <figure id="fig-bok" class="contrib-figure">
             <picture>
               <source media="(max-width: 660px)" srcset="assets/best-of-k-mobile.svg">
               <img data-zoomable="true" src="assets/best-of-k.svg" alt="Panel a shows single-sample regression collapsing two valid future ball positions into one blurry average. Panel b shows Best-of-4 training generating four candidate residuals from independent noise draws and updating only the winning candidate closest to the recorded target.">
             </picture>
-            <figcaption><span class="fig-label">Figure 3:</span> (a) With one uncoupled noise draw (<i>K</i>&nbsp;=&nbsp;1), squared error pulls a single prediction toward both valid modes, causing mean collapse. (b) Best-of-<i>K</i> training generates <i>K</i>&nbsp;=&nbsp;4 candidate residuals from independent noise draws and backpropagates gradients only through the candidate <i>k</i><sup>⋆</sup> closest to the recorded target <i>r</i><sub>t</sub>.</figcaption>
+            <figcaption><span class="fig-label">Figure 3.</span> (a) With one independent noise draw at <i>K</i>&nbsp;=&nbsp;1, squared error pulls a single prediction toward both valid futures and produces their average. (b) Best-of-<i>K</i> training draws <i>K</i>&nbsp;=&nbsp;4 noise samples to predict four candidate residuals and updates only the candidate <i>k</i><sup>⋆</sup> closest to the recorded target <i>r</i><sub>t</sub>.</figcaption>
           </figure>
-          <p>CausalOne resolves this collapse with a Best-of-<i>K</i> training objective. For each frame history <i>x</i><sub>1:t</sub>, we draw <i>K</i> independent Gaussian noise samples, generate <i>K</i> candidate residuals, and compute mean squared error only for the closest match.</p>
+          <p>CausalOne avoids mean collapse during training with a Best-of-<i>K</i> loss. For each frame history <i>x</i><sub>1:t</sub>, we draw <i>K</i> independent Gaussian noise vectors to predict <i>K</i> candidate residuals <i>r̂</i><sub>t</sub><sup>(1)</sup>,&nbsp;…,&nbsp;<i>r̂</i><sub>t</sub><sup>(<i>K</i>)</sup>. The training loss is the squared error of the candidate closest to the recorded residual <i>r</i><sub>t</sub>.</p>
           <p class="equation" role="math" aria-label="L BoK equals min over k in 1 to K of squared L2 norm of r hat sub t sup k minus r sub t">ℒ<sub>BoK</sub> = min<sub><i>k</i>∈{1,…,<i>K</i>}</sub> ‖<i>r̂</i><sub>t</sub><sup>(<i>k</i>)</sup> − <i>r</i><sub>t</sub>‖<sub>2</sub><sup>2</sup></p>
-          <p>Figure 3(b) depicts this selection for <i>K</i>&nbsp;=&nbsp;4. Only the winning candidate <i>k</i><sup>⋆</sup> receives gradients, leaving the other three candidates unpenalized when they represent alternative motions. Across training steps, distinct noise draws specialize over separate future modes instead of collapsing onto their average. When multiple objects move independently within a frame, the same minimum can also be taken over spatial tiles of the 8&nbsp;×&nbsp;8 token grid so each region picks its own closest candidate. Because candidate search occurs strictly during training, inference still draws a single noise sample and generates each frame in one forward pass.</p>
+          <p>Figure 3(b) shows Best-of-<i>K</i> selection with <i>K</i>&nbsp;=&nbsp;4. Gradients flow only through the winning candidate <i>k</i><sup>⋆</sup>, so the other three candidates receive no penalty for predicting alternative valid motions. Different regions of the noise distribution map to distinct future modes instead of collapsing to their average. For scenes with several moving objects, we take the Best-of-<i>K</i> minimum on spatial tiles of the 8&nbsp;×&nbsp;8 token grid. We draw multiple candidates only during training. At inference, we sample one noise vector and predict the next frame in a single forward pass.</p>
         </section>
 
         <section id="depth">
           <h2>Increasing effective depth</h2>
-          <p>Multi-step video diffusers produce sharp frames by passing noisy latents sequentially through the same denoiser across dozens of sampling steps. Early steps settle coarse scene structure and motion, while later steps sharpen fine per-frame details. Removing those external denoising loops requires a single forward pass to carry out progressive refinement internally across its transformer blocks.</p>
-          <p>In a standard pre-norm transformer, each block adds its sublayer output to the residual stream with fixed unit weight. As layers accumulate, the norm of the running sum grows monotonically, gradually diluting earlier representations relative to newer writes. Increasing the effective depth of the network means allowing deeper blocks to actively read, weight, and refine earlier layer outputs rather than relying on a uniform additive sum.</p>
+          <p>Multi-step video diffusion models refine noisy latent representations by running the same network across many sampling steps. Early steps settle coarse scene structure and motion, while later steps sharpen fine per-frame details. Without external denoising loops, a one-step model must refine its prediction across successive transformer blocks within a single forward pass.</p>
+          <p>In a standard pre-norm transformer, each block adds its sublayer output to the residual stream with fixed unit weight. As depth increases, the norm of this running sum grows and dilutes individual block updates. To make better use of depth, deeper blocks need learned weights over earlier layer outputs instead of a fixed unit sum.</p>
           <figure id="fig-depth" class="contrib-figure">
             <picture>
               <source media="(max-width: 660px)" srcset="assets/effective-depth-mobile.svg">
-              <img data-zoomable="true" src="assets/effective-depth.svg" alt="Panel a shows multi-step diffusion looping a noisy clip through a shared denoiser across S sequential forward passes. Panel b shows a single forward pass where curved arcs with learned depth weights route earlier layer outputs directly into deeper transformer blocks.">
+              <img data-zoomable="true" src="assets/effective-depth.svg" alt="Panel a shows multi-step diffusion looping a noisy clip through a shared denoiser across S sequential forward passes. Panel b shows a single forward pass where curved arcs with learned depth weights route earlier layer outputs into deeper transformer blocks.">
             </picture>
-            <figcaption><span class="fig-label">Figure 4:</span> (a) Multi-step diffusion executes external refinement loops by evaluating shared denoiser weights across <i>S</i> sequential passes. (b) Depth-wise attention residuals replace uniform residual accumulation with learned weights <i>α</i><sub><i>i</i>→<i>L</i></sub> over earlier normalized representations <i>v</i><sub><i>i</i></sub>, enabling layer-by-layer refinement inside a single forward pass.</figcaption>
+            <figcaption><span class="fig-label">Figure 4.</span> (a) Multi-step diffusion repeats a shared denoiser across <i>S</i> sequential forward passes. (b) Depth-wise attention residuals replace the uniform residual sum with learned weights <i>α</i><sub><i>i</i>→<i>L</i></sub> over normalized earlier layer outputs <i>v</i><sub><i>i</i></sub> inside one forward pass.</figcaption>
           </figure>
-          <p>Figure 4 contrasts these two refinement strategies. External denoising in Figure 4(a) repeats the same network across <i>S</i> sequential forward passes. Figure 4(b) depicts attention residuals, which replace the fixed residual sum with learned softmax attention over depth.<label for="sn-8" class="sidenote-number" aria-label="Note 8"></label><input type="checkbox" id="sn-8" class="margin-toggle"><span class="sidenote"><a href="https://arxiv.org/abs/2603.15031" rel="noopener" target="_blank">Attention Residuals</a> (Kimi Team, 2026)</span> At sublayer <i>ℓ</i>, a learned query vector <i>w</i><sub><i>ℓ</i></sub> scores each normalized preceding representation <i>v</i><sub><i>i</i></sub> to form the sublayer input.</p>
+          <p>Figure 4 compares multi-step denoising with depth-wise aggregation in one pass. In Figure 4(a), a diffusion model applies the same denoiser weights <i>S</i> times in sequence. In Figure 4(b), attention residuals replace the fixed residual sum with learned softmax attention over depth.<label for="sn-8" class="sidenote-number" aria-label="Note 8"></label><input type="checkbox" id="sn-8" class="margin-toggle"><span class="sidenote"><a href="https://arxiv.org/abs/2603.15031" rel="noopener" target="_blank">Attention Residuals</a> (Kimi Team, 2026)</span> At sublayer <i>ℓ</i>, a learned query vector <i>w</i><sub><i>ℓ</i></sub> scores each normalized earlier output <i>v</i><sub><i>i</i></sub> to compute the aggregated input <i>h</i><sub><i>ℓ</i></sub>.</p>
           <p class="equation" role="math" aria-label="h sub l equals sum of alpha sub i to l times v sub i, where alpha sub i to l equals softmax of w sub l transpose RMSNorm of v sub i"><i>h</i><sub><i>ℓ</i></sub> = ∑<sub><i>i</i></sub> <i>α</i><sub><i>i</i>→<i>ℓ</i></sub> <i>v</i><sub><i>i</i></sub>,&nbsp;&nbsp;&nbsp;<i>α</i><sub><i>i</i>→<i>ℓ</i></sub> = softmax<sub><i>i</i></sub>(<i>w</i><sub><i>ℓ</i></sub><sup>⊤</sup> RMSNorm(<i>v</i><sub><i>i</i></sub>))</p>
-          <p>Selective aggregation lets deeper transformer blocks re-read and sharpen earlier representations without external denoising iterations. The controlled baseline comparisons in Section 4 evaluate the standard 16-block pre-norm trunk, while attention residuals and related residual-stream designs form an architectural extension built on top of that trunk.</p>
+          <p>With learned depth weights, deeper transformer blocks re-weight earlier features and refine predictions without extra forward passes. To isolate the effect of the training objective, the baseline comparisons below use a standard 16-block pre-norm transformer. We test attention residuals in separate runs on top of the same backbone.</p>
         </section>
 
         <section id="results">
           <h2>Performance comparison</h2>
-          <p>To evaluate CausalOne under controlled conditions, we trained two small 16-block transformers of matched scale from scratch on the same video training mixture. Given one conditioning frame, each model generates 16 future frames. CausalOne executes 16 causal one-step passes with KV caching, predicting one new frame per pass, whereas the Wan2.2 flow-matching baseline executes 100 bidirectional Euler passes over the entire 16-frame clip.<label for="sn-9" class="sidenote-number" aria-label="Note 9"></label><input type="checkbox" id="sn-9" class="margin-toggle"><span class="sidenote"><a href="https://arxiv.org/abs/2209.03003" rel="noopener" target="_blank">Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow</a> (Liu, Gong, and Liu, 2022)</span> Because each pass processes a different number of tokens, pass counts alone do not determine wall-clock latency.</p>
-          <p>We measure distributional quality on held-out clips using Fréchet Video Distance (FVD) computed over VideoMAE-v2 features, where lower values indicate closer agreement with real videos.<label for="sn-10" class="sidenote-number" aria-label="Note 10"></label><input type="checkbox" id="sn-10" class="margin-toggle"><span class="sidenote"><a href="https://arxiv.org/abs/1812.01717" rel="noopener" target="_blank">Towards Accurate Generative Models of Video: A New Metric &amp; Challenges</a> (Unterthiner et al, 2018)</span> As shown in Figure 5, CausalOne with whole-frame Best-of-4 achieves a VideoMAE-v2 FVD of 562.9 at 10,000 steps and 526.5 at 20,000 steps, outperforming the 100-step Wan2.2 baseline at 781.4 and 609.6.</p>
+          <p>We trained two 16-block transformers of matched size from scratch on the same mixture of video datasets. Given one conditioning frame, each model generates 16 future frames. CausalOne runs 16 causal passes with key-value caching, predicting one frame per pass. The Wan2.2 flow-matching baseline runs 100 bidirectional Euler steps over all 16 future frames at once.<label for="sn-9" class="sidenote-number" aria-label="Note 9"></label><input type="checkbox" id="sn-9" class="margin-toggle"><span class="sidenote"><a href="https://arxiv.org/abs/2209.03003" rel="noopener" target="_blank">Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow</a> (Liu, Gong, and Liu, 2022)</span> Pass counts alone do not measure latency because each pass processes different token counts.</p>
+          <p>We evaluate generated clips against held-out recordings with Fréchet Video Distance, or FVD, using VideoMAE-v2 features.<label for="sn-10" class="sidenote-number" aria-label="Note 10"></label><input type="checkbox" id="sn-10" class="margin-toggle"><span class="sidenote"><a href="https://arxiv.org/abs/1812.01717" rel="noopener" target="_blank">Towards Accurate Generative Models of Video: A New Metric &amp; Challenges</a> (Unterthiner et al, 2018)</span> Lower FVD indicates a closer match between generated and recorded feature distributions. In Figure 5, CausalOne starts at a step-0 VideoMAE-v2 FVD of 1,484.8 before training, and Wan2.2 starts at 2,049.0. With whole-frame Best-of-4 training, CausalOne drops to 562.9 at 10,000 steps and 526.5 at 20,000 steps. The 100-step Wan2.2 baseline scores 781.4 and 609.6 at the same checkpoints.</p>
           <figure id="models" class="plot">
             <picture>
               <source media="(max-width: 520px)" srcset="assets/model-comparison-mobile.svg">
-              <img data-zoomable="true" src="assets/model-comparison.svg" alt="At 10,000 and 20,000 training steps, VideoMAE-v2 FVD is 562.9 and 526.5 for CausalOne and 781.4 and 609.6 for Wan2.2.">
+              <img data-zoomable="true" src="assets/model-comparison.svg" alt="At 0, 10,000, and 20,000 training steps, VideoMAE-v2 FVD is 1,484.8, 562.9, and 526.5 for CausalOne and 2,049.0, 781.4, and 609.6 for Wan2.2.">
             </picture>
-            <figcaption><span class="fig-label">Figure 5:</span> VideoMAE-v2 FVD over training steps. Evaluated at 10,000 and 20,000 steps, CausalOne with whole-frame Best-of-4 reaches 562.9 and 526.5, compared with 781.4 and 609.6 for the 100-step Wan2.2 baseline.</figcaption>
+            <figcaption><span class="fig-label">Figure 5.</span> CausalOne has lower VideoMAE-v2 FVD than the 100-step Wan2.2 baseline at initialization and at both shared training checkpoints. With whole-frame Best-of-4 training, CausalOne drops from 1,484.8 at step 0 to 562.9 at 10,000 steps and 526.5 at 20,000 steps, while Wan2.2 drops from 2,049.0 to 781.4 and 609.6.</figcaption>
           </figure>
-          <p>Factoring Best-of-4 spatially yields larger gains under identical training compute. Figure 6 compares three tile granularities at 20,000 steps on the 8&nbsp;×&nbsp;8 latent grid. Moving from a single whole-frame winner to four 4&nbsp;×&nbsp;4 tiles lowers VideoMAE-v2 FVD from 526.5 to 502.9, while per-token 1&nbsp;×&nbsp;1 selection reaches 375.5, a 28.7% reduction. At step 20,000, per-token Best-of-4 also lowers V-JEPA 2.1 FVD from 24.2 to 20.6 and I3D FVD from 262.1 to 202.3, continuing to 339.8 VideoMAE-v2 FVD by step 40,000. At inference, all tokens remain coupled through self-attention inside a single forward pass.</p>
+          <p>Choosing a Best-of-4 winner on smaller spatial tiles lowers FVD further under the same training compute. Figure 6 compares three tile sizes at 20,000 training steps. Splitting the frame into four 4&nbsp;×&nbsp;4 tiles lowers VideoMAE-v2 FVD from 526.5 to 502.9. Selecting a winner per 1&nbsp;×&nbsp;1 token lowers FVD to 375.5, a 28.7% reduction from whole-frame selection. At 20,000 steps, 1&nbsp;×&nbsp;1 selection also reduces V-JEPA 2.1 FVD from 24.2 to 20.6 and I3D FVD from 262.1 to 202.3. Continuing the 1&nbsp;×&nbsp;1 run to 40,000 steps lowers VideoMAE-v2 FVD to 339.8. Tile size affects only the training loss. At inference, self-attention still couples all 64 tokens in one forward pass.</p>
           <figure id="tiles" class="plot">
             <picture>
               <source media="(max-width: 520px)" srcset="assets/tile-size-mobile.svg">
               <img data-zoomable="true" src="assets/tile-size.svg" alt="At 20,000 steps, VideoMAE-v2 FVD falls from 526.5 with a whole-frame winner to 502.9 for 4 by 4 tiles and 375.5 for 1 by 1 tiles.">
             </picture>
-            <figcaption><span class="fig-label">Figure 6:</span> Effect of Best-of-4 tile granularity on VideoMAE-v2 FVD at 20,000 steps. Under identical training compute, per-token 1&nbsp;×&nbsp;1 selection lowers FVD to 375.5, a 28.7% reduction relative to whole-frame selection at 526.5.</figcaption>
+            <figcaption><span class="fig-label">Figure 6.</span> At 20,000 training steps, per-token 1&nbsp;×&nbsp;1 Best-of-4 selection lowers VideoMAE-v2 FVD to 375.5, down 28.7% from 526.5 with whole-frame selection. All three runs use four candidates and the same training compute.</figcaption>
           </figure>
-          <p>Two caveats apply when comparing against Wan2.2 in Figure 5. First, evaluating four candidates across unrolled frames requires more work per optimization step, so by step 20,000 CausalOne has used 15.4 times the training FLOPs of Wan2.2, which reaches a VideoMAE-v2 FVD of 522.0 at step 30,000. Second, the relative ranking depends on the evaluation backbone, as computing FVD with I3D features favors Wan2.2 at matched training compute.</p>
+          <p>Two caveats qualify the comparison with Wan2.2 in Figure 5. First, scoring four candidates across unrolled frames uses more compute per step, so CausalOne uses 15.4 times as many training FLOPs as Wan2.2 by step 20,000. Wan2.2 reaches a similar VideoMAE-v2 FVD of 522.0 at step 30,000. Second, the choice of feature encoder affects the comparison. At 20,000 steps, VideoMAE-v2 and V-JEPA 2.1 favor whole-frame CausalOne, whereas I3D gives Wan2.2 a lower FVD of 213.6 against 262.1 for whole-frame CausalOne.</p>
         </section>
 
         <section id="video" aria-labelledby="gallery-title">
           <h2 id="gallery-title">Visualization</h2>
-          <p>Distributional metrics such as FVD can hide local physical artifacts during contact-rich manipulation, including deformed rigid objects or disconnected robot joints.</p>
-          <p>The synchronized rollouts below compare Wan2.2 and CausalOne from identical initial frames across five FineART scenes. <span class="hint">Select any scene to enlarge the pair, scrub frame by frame, or toggle highlights to track key contact regions.</span></p>
+          <p>A low FVD can still hide local failures in robot videos, such as bent rigid objects or separated joints.</p>
+          <p>The synchronized rollouts below compare Wan2.2 and CausalOne from identical initial frames across five FineART scenes, with red circles tracking key contact regions. <span class="hint">Select any scene to enlarge the pair or scrub frame by frame.</span></p>
           <div class="gallery-block" data-toc-collision="true">
             <div class="section-head">
               <div class="transport" hidden>
                 <button type="button" class="toggle"><svg class="icon" aria-hidden="true"><use href="#pause"/></svg><span>Pause all</span></button>
                 <input type="range" aria-label="Frame for all comparisons" min="0" max="16" step="1" value="0">
                 <output aria-live="off">00 / 16</output>
-                <button type="button" class="marks" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#focus"/></svg>Highlights</button>
               </div>
             </div>
             <div class="matrix">
@@ -166,8 +166,8 @@
               <span class="view">
                 <span class="model">Wan2.2</span>
                 <span class="viewport">
-                  <img src="media/dice-wan.webp" width="2176" height="128" alt="">
-                  <svg viewBox="0 0 128 128" aria-hidden="true">
+                  <img src="media/dice-wan.webp" width="2176" height="128" style="width:1700%;max-width:none;height:100%" alt="">
+                  <svg viewBox="0 0 128 128" style="display:block" aria-hidden="true">
                     <circle cx="50" cy="58" r="22" data-path="53,71 53,71 53,71 53,71 53,71 53,71 53,70 53,68 52,64 52,60 51,58 51,58 51,58 50,58 50,58 50,58 50,58"/>
                   </svg>
                 </span>
@@ -175,8 +175,8 @@
               <span class="view">
                 <span class="model">CausalOne</span>
                 <span class="viewport">
-                  <img src="media/dice-causalone.webp" width="2176" height="128" alt="">
-                  <svg viewBox="0 0 128 128" aria-hidden="true">
+                  <img src="media/dice-causalone.webp" width="2176" height="128" style="width:1700%;max-width:none;height:100%" alt="">
+                  <svg viewBox="0 0 128 128" style="display:block" aria-hidden="true">
                     <circle cx="53" cy="71" r="22" data-path="53,71"/>
                   </svg>
                 </span>
@@ -192,8 +192,8 @@
               <span class="view">
                 <span class="model">Wan2.2</span>
                 <span class="viewport">
-                  <img src="media/can-wan.webp" width="2176" height="128" alt="">
-                  <svg viewBox="0 0 128 128" aria-hidden="true">
+                  <img src="media/can-wan.webp" width="2176" height="128" style="width:1700%;max-width:none;height:100%" alt="">
+                  <svg viewBox="0 0 128 128" style="display:block" aria-hidden="true">
                     <circle cx="84" cy="74" r="32" data-path="78,74 78,74 78,74 78,74 78,74 78,74 78,74 78,74 79,74 81,74 83,74 83,74 84,74 85,75 85,78 86,80 87,81"/>
                   </svg>
                 </span>
@@ -201,8 +201,8 @@
               <span class="view">
                 <span class="model">CausalOne</span>
                 <span class="viewport">
-                  <img src="media/can-causalone.webp" width="2176" height="128" alt="">
-                  <svg viewBox="0 0 128 128" aria-hidden="true">
+                  <img src="media/can-causalone.webp" width="2176" height="128" style="width:1700%;max-width:none;height:100%" alt="">
+                  <svg viewBox="0 0 128 128" style="display:block" aria-hidden="true">
                     <circle cx="80" cy="74" r="32" data-path="80,74"/>
                   </svg>
                 </span>
@@ -218,8 +218,8 @@
               <span class="view">
                 <span class="model">Wan2.2</span>
                 <span class="viewport">
-                  <img src="media/arm-wan.webp" width="2176" height="128" alt="">
-                  <svg viewBox="0 0 128 128" aria-hidden="true">
+                  <img src="media/arm-wan.webp" width="2176" height="128" style="width:1700%;max-width:none;height:100%" alt="">
+                  <svg viewBox="0 0 128 128" style="display:block" aria-hidden="true">
                     <circle cx="69" cy="103" r="21" data-path="103,89 103,89 102,89 101,89 99,89 96,89 92,90 89,91 86,92 85,94 84,97 83,102 79,103 76,103 73,103 70,103 69,103"/>
                   </svg>
                 </span>
@@ -227,15 +227,15 @@
               <span class="view">
                 <span class="model">CausalOne</span>
                 <span class="viewport">
-                  <img src="media/arm-causalone.webp" width="2176" height="128" alt="">
-                  <svg viewBox="0 0 128 128" aria-hidden="true">
+                  <img src="media/arm-causalone.webp" width="2176" height="128" style="width:1700%;max-width:none;height:100%" alt="">
+                  <svg viewBox="0 0 128 128" style="display:block" aria-hidden="true">
                     <circle cx="103" cy="89" r="21" data-path="103,89"/>
                   </svg>
                 </span>
               </span>
             </span>
           </button>
-          <figcaption id="caption-arm">Around frame 10, a gap opens between the gripper and the arm in Wan2.2. The joint stays connected in CausalOne, though the arm barely moves.</figcaption>
+          <figcaption id="caption-arm">Around frame 10, a gap opens between the gripper and the arm in Wan2.2. The joint stays connected in CausalOne, though the arm moves very little.</figcaption>
         </figure>
         <figure class="case" id="panel-overlap" style="--poster:16">
           <button class="scene" type="button" aria-label="Expand Yellow square comparison" aria-describedby="caption-overlap" aria-haspopup="dialog" disabled>
@@ -244,8 +244,8 @@
               <span class="view">
                 <span class="model">Wan2.2</span>
                 <span class="viewport">
-                  <img src="media/overlap-wan.webp" width="2176" height="128" alt="">
-                  <svg viewBox="0 0 128 128" aria-hidden="true">
+                  <img src="media/overlap-wan.webp" width="2176" height="128" style="width:1700%;max-width:none;height:100%" alt="">
+                  <svg viewBox="0 0 128 128" style="display:block" aria-hidden="true">
                     <circle cx="73" cy="86" r="24" data-path="86,89 85,89 84,89 83,89 81,89 79,89 78,88 77,88 76,87 75,87 74,87 74,86 73,86 73,86 73,86 73,86 73,86"/>
                   </svg>
                 </span>
@@ -253,15 +253,15 @@
               <span class="view">
                 <span class="model">CausalOne</span>
                 <span class="viewport">
-                  <img src="media/overlap-causalone.webp" width="2176" height="128" alt="">
-                  <svg viewBox="0 0 128 128" aria-hidden="true">
+                  <img src="media/overlap-causalone.webp" width="2176" height="128" style="width:1700%;max-width:none;height:100%" alt="">
+                  <svg viewBox="0 0 128 128" style="display:block" aria-hidden="true">
                     <circle cx="86" cy="89" r="24" data-path="86,89"/>
                   </svg>
                 </span>
               </span>
             </span>
           </button>
-          <figcaption id="caption-overlap">As the grippers overlap, the yellow square beneath them disappears in Wan2.2. It stays visible in CausalOne.</figcaption>
+          <figcaption id="caption-overlap">As the grippers overlap, the yellow square beneath them disappears in Wan2.2. The square stays visible in CausalOne.</figcaption>
         </figure>
         <figure class="case" id="panel-jars" style="--poster:13">
           <button class="scene" type="button" aria-label="Expand Jars comparison" aria-describedby="caption-jars" aria-haspopup="dialog" disabled>
@@ -270,8 +270,8 @@
               <span class="view">
                 <span class="model">Wan2.2</span>
                 <span class="viewport">
-                  <img src="media/jars-wan.webp" width="2176" height="128" alt="">
-                  <svg viewBox="0 0 128 128" aria-hidden="true">
+                  <img src="media/jars-wan.webp" width="2176" height="128" style="width:1700%;max-width:none;height:100%" alt="">
+                  <svg viewBox="0 0 128 128" style="display:block" aria-hidden="true">
                     <circle cx="35" cy="76" r="32" data-path="38,78 38,78 38,78 38,78 38,78 38,78 37,78 36,77 35,77 35,76 35,76 35,76 35,76 35,76 35,76 35,76 35,76"/>
                   </svg>
                 </span>
@@ -279,8 +279,8 @@
               <span class="view">
                 <span class="model">CausalOne</span>
                 <span class="viewport">
-                  <img src="media/jars-causalone.webp" width="2176" height="128" alt="">
-                  <svg viewBox="0 0 128 128" aria-hidden="true">
+                  <img src="media/jars-causalone.webp" width="2176" height="128" style="width:1700%;max-width:none;height:100%" alt="">
+                  <svg viewBox="0 0 128 128" style="display:block" aria-hidden="true">
                     <circle cx="37" cy="79" r="32" data-path="37,79"/>
                   </svg>
                 </span>
@@ -293,14 +293,14 @@
               </div>
             </div>
           </div>
-          <p>These five FineART scenes come from an earlier CausalOne checkpoint. CausalOne preserves fine object and joint geometry across contact events in these examples, though it predicts smaller motion amplitude than Wan2.2 in several clips.</p>
+          <p>To match both the initial frame and the training step in each FineART pair, we generated the CausalOne rollouts above with an earlier checkpoint. CausalOne keeps object shapes and robot joints intact across these five clips, though it predicts less motion than Wan2.2 in several scenes.</p>
         </section>
 
         <section id="citation">
           <h2>Citation</h2>
-          <p>Please cite this work as:</p>
+          <p>Please cite this work using the plain-text reference below.</p>
           <pre><code>CausalOne Team, "Toward Fully Causal, One-Step Video Generation", 2026.</code></pre>
-          <p>Or use the BibTeX citation:</p>
+          <p>You can also use the following BibTeX entry.</p>
           <pre><code>@misc{causalone2026,
   author = {CausalOne Team},
   title = {Toward Fully Causal, One-Step Video Generation},

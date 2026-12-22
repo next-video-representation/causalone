@@ -1,47 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" width="640" height="340" viewBox="0 0 640 340" font-family="GT America, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" width="640" height="344" viewBox="0 0 640 344" font-family="GT America, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif">
 <title id="title">FVD by training step</title>
-<desc id="desc">The axis begins at zero. Scores at 10,000 and 20,000 steps are 781.4, 609.6 for Wan2.2 and 562.9, 526.5 for CausalOne. Lower is better.</desc>
-<rect width="640" height="340" fill="#ffffff"/>
-<text text-anchor="middle" transform="translate(18 150) rotate(-90)" fill="#282828" font-size="14.5" font-weight="400">VideoMAE-v2 FVD</text>
-<text x="58" y="258.722" text-anchor="end" fill="#6b6866" font-size="13.5" font-weight="400">500</text>
-<line x1="68" y1="254.222" x2="606" y2="254.222" stroke="#ecebe8" stroke-width="1"/>
-<text x="58" y="192.549" text-anchor="end" fill="#6b6866" font-size="13.5" font-weight="400">600</text>
-<line x1="68" y1="188.049" x2="606" y2="188.049" stroke="#ecebe8" stroke-width="1"/>
-<text x="58" y="126.377" text-anchor="end" fill="#6b6866" font-size="13.5" font-weight="400">700</text>
-<line x1="68" y1="121.877" x2="606" y2="121.877" stroke="#ecebe8" stroke-width="1"/>
-<text x="58" y="60.2037" text-anchor="end" fill="#6b6866" font-size="13.5" font-weight="400">800</text>
-<line x1="68" y1="55.7037" x2="606" y2="55.7037" stroke="#ecebe8" stroke-width="1"/>
-<line x1="68" y1="284" x2="68" y2="288" stroke="#c9c8c5" stroke-width="1"/>
-<text x="68" y="305" text-anchor="middle" fill="#6b6866" font-size="13.5" font-weight="400">0</text>
-<line x1="202.5" y1="16" x2="202.5" y2="284" stroke="#ecebe8" stroke-width="1"/>
-<line x1="202.5" y1="284" x2="202.5" y2="288" stroke="#c9c8c5" stroke-width="1"/>
-<text x="202.5" y="305" text-anchor="middle" fill="#6b6866" font-size="13.5" font-weight="400">5,000</text>
-<line x1="337" y1="16" x2="337" y2="284" stroke="#ecebe8" stroke-width="1"/>
-<line x1="337" y1="284" x2="337" y2="288" stroke="#c9c8c5" stroke-width="1"/>
-<text x="337" y="305" text-anchor="middle" fill="#6b6866" font-size="13.5" font-weight="400">10,000</text>
-<line x1="471.5" y1="16" x2="471.5" y2="284" stroke="#ecebe8" stroke-width="1"/>
-<line x1="471.5" y1="284" x2="471.5" y2="288" stroke="#c9c8c5" stroke-width="1"/>
-<text x="471.5" y="305" text-anchor="middle" fill="#6b6866" font-size="13.5" font-weight="400">15,000</text>
-<line x1="606" y1="16" x2="606" y2="284" stroke="#ecebe8" stroke-width="1"/>
-<line x1="606" y1="284" x2="606" y2="288" stroke="#c9c8c5" stroke-width="1"/>
-<text x="606" y="305" text-anchor="middle" fill="#6b6866" font-size="13.5" font-weight="400">20,000</text>
-<line x1="68" y1="16" x2="68" y2="284" stroke="#c9c8c5" stroke-width="1.1"/>
-<line x1="68" y1="284" x2="606" y2="284" stroke="#c9c8c5" stroke-width="1.1"/>
-<text x="337" y="334" text-anchor="middle" fill="#282828" font-size="14.5" font-weight="400">Training steps</text>
-<line x1="92" y1="75.5556" x2="114" y2="75.5556" stroke="#E8832A" stroke-width="2.2" stroke-dasharray="6 4"/>
-<circle cx="103" cy="75.5556" r="4.2" fill="#E8832A" stroke="#ffffff" stroke-width="2"/>
-<text x="122" y="80.0556" text-anchor="start" fill="#282828" font-size="13.5" font-weight="500" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Wan2.2</text>
-<line x1="337" y1="68.0068" x2="606" y2="181.664" stroke="#E8832A" stroke-width="2.3" stroke-dasharray="6 4"/>
-<circle cx="337" cy="68.0068" r="4.2" fill="#E8832A" stroke="#ffffff" stroke-width="2"/>
-<text x="337" y="57.0068" text-anchor="middle" fill="#282828" font-size="13.5" font-weight="500" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">781.4</text>
-<circle cx="606" cy="181.664" r="4.2" fill="#E8832A" stroke="#ffffff" stroke-width="2"/>
-<text x="606" y="170.664" text-anchor="middle" fill="#282828" font-size="13.5" font-weight="500" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">609.6</text>
-<line x1="92" y1="107.319" x2="114" y2="107.319" stroke="#0155BF" stroke-width="2.2"/>
-<circle cx="103" cy="107.319" r="4.2" fill="#0155BF" stroke="#ffffff" stroke-width="2"/>
-<text x="122" y="111.819" text-anchor="start" fill="#282828" font-size="13.5" font-weight="500" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">CausalOne</text>
-<line x1="337" y1="212.578" x2="606" y2="236.678" stroke="#0155BF" stroke-width="2.3"/>
-<circle cx="337" cy="212.578" r="4.2" fill="#0155BF" stroke="#ffffff" stroke-width="2"/>
-<text x="337" y="201.578" text-anchor="middle" fill="#282828" font-size="13.5" font-weight="500" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">562.9</text>
-<circle cx="606" cy="236.678" r="4.2" fill="#0155BF" stroke="#ffffff" stroke-width="2"/>
-<text x="606" y="225.678" text-anchor="middle" fill="#282828" font-size="13.5" font-weight="500" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">526.5</text>
+<desc id="desc">Scores at 0, 10,000, and 20,000 steps are 2,049.0, 781.4, 609.6 for Wan2.2 and 1,484.8, 562.9, 526.5 for CausalOne. Lower is better.</desc>
+<rect width="640" height="344" fill="#ffffff"/>
+<text text-anchor="middle" transform="translate(16 153) rotate(-90)" fill="#282828" font-size="14.5" font-weight="400">VideoMAE-v2 FVD</text>
+<text x="67" y="266.459" text-anchor="end" fill="#6b6866" font-size="13.5" font-weight="400">500</text>
+<line x1="76" y1="261.959" x2="606" y2="261.959" stroke="#ecebe8" stroke-width="1"/>
+<text x="67" y="197.931" text-anchor="end" fill="#6b6866" font-size="13.5" font-weight="400">1,000</text>
+<line x1="76" y1="193.431" x2="606" y2="193.431" stroke="#ecebe8" stroke-width="1"/>
+<text x="67" y="129.404" text-anchor="end" fill="#6b6866" font-size="13.5" font-weight="400">1,500</text>
+<line x1="76" y1="124.904" x2="606" y2="124.904" stroke="#ecebe8" stroke-width="1"/>
+<text x="67" y="60.8756" text-anchor="end" fill="#6b6866" font-size="13.5" font-weight="400">2,000</text>
+<line x1="76" y1="56.3756" x2="606" y2="56.3756" stroke="#ecebe8" stroke-width="1"/>
+<line x1="76" y1="288" x2="76" y2="292" stroke="#c9c8c5" stroke-width="1"/>
+<text x="76" y="309" text-anchor="middle" fill="#6b6866" font-size="13.5" font-weight="400">0</text>
+<line x1="208.5" y1="18" x2="208.5" y2="288" stroke="#ecebe8" stroke-width="1"/>
+<line x1="208.5" y1="288" x2="208.5" y2="292" stroke="#c9c8c5" stroke-width="1"/>
+<text x="208.5" y="309" text-anchor="middle" fill="#6b6866" font-size="13.5" font-weight="400">5,000</text>
+<line x1="341" y1="18" x2="341" y2="288" stroke="#ecebe8" stroke-width="1"/>
+<line x1="341" y1="288" x2="341" y2="292" stroke="#c9c8c5" stroke-width="1"/>
+<text x="341" y="309" text-anchor="middle" fill="#6b6866" font-size="13.5" font-weight="400">10,000</text>
+<line x1="473.5" y1="18" x2="473.5" y2="288" stroke="#ecebe8" stroke-width="1"/>
+<line x1="473.5" y1="288" x2="473.5" y2="292" stroke="#c9c8c5" stroke-width="1"/>
+<text x="473.5" y="309" text-anchor="middle" fill="#6b6866" font-size="13.5" font-weight="400">15,000</text>
+<line x1="606" y1="18" x2="606" y2="288" stroke="#ecebe8" stroke-width="1"/>
+<line x1="606" y1="288" x2="606" y2="292" stroke="#c9c8c5" stroke-width="1"/>
+<text x="606" y="309" text-anchor="middle" fill="#6b6866" font-size="13.5" font-weight="400">20,000</text>
+<line x1="76" y1="18" x2="76" y2="288" stroke="#c9c8c5" stroke-width="1.1"/>
+<line x1="76" y1="288" x2="606" y2="288" stroke="#c9c8c5" stroke-width="1.1"/>
+<text x="341" y="338" text-anchor="middle" fill="#282828" font-size="14.5" font-weight="400">Training steps</text>
+<line x1="482" y1="40" x2="504" y2="40" stroke="#E8832A" stroke-width="2.2" stroke-dasharray="6 4"/>
+<circle cx="493" cy="40" r="4.2" fill="#E8832A" stroke="#ffffff" stroke-width="2"/>
+<text x="512" y="44.5" text-anchor="start" fill="#282828" font-size="13.5" font-weight="500" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Wan2.2</text>
+<line x1="76" y1="49.6599" x2="341" y2="223.391" stroke="#E8832A" stroke-width="2.3" stroke-dasharray="6 4"/>
+<line x1="341" y1="223.391" x2="606" y2="246.931" stroke="#E8832A" stroke-width="2.3" stroke-dasharray="6 4"/>
+<circle cx="76" cy="49.6599" r="4.2" fill="#E8832A" stroke="#ffffff" stroke-width="2"/>
+<text x="82" y="42.6599" text-anchor="start" fill="#282828" font-size="13" font-weight="500" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">2,049.0</text>
+<circle cx="341" cy="223.391" r="4.2" fill="#E8832A" stroke="#ffffff" stroke-width="2"/>
+<text x="351" y="213.391" text-anchor="middle" fill="#282828" font-size="13" font-weight="500" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">781.4</text>
+<circle cx="606" cy="246.931" r="4.2" fill="#E8832A" stroke="#ffffff" stroke-width="2"/>
+<text x="608" y="236.931" text-anchor="end" fill="#282828" font-size="13" font-weight="500" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">609.6</text>
+<line x1="482" y1="66" x2="504" y2="66" stroke="#0155BF" stroke-width="2.2"/>
+<circle cx="493" cy="66" r="4.2" fill="#0155BF" stroke="#ffffff" stroke-width="2"/>
+<text x="512" y="70.5" text-anchor="start" fill="#282828" font-size="13.5" font-weight="500" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">CausalOne</text>
+<line x1="76" y1="126.987" x2="341" y2="253.334" stroke="#0155BF" stroke-width="2.3"/>
+<line x1="341" y1="253.334" x2="606" y2="258.326" stroke="#0155BF" stroke-width="2.3"/>
+<circle cx="76" cy="126.987" r="4.2" fill="#0155BF" stroke="#ffffff" stroke-width="2"/>
+<text x="82" y="119.987" text-anchor="start" fill="#282828" font-size="13" font-weight="500" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">1,484.8</text>
+<circle cx="341" cy="253.334" r="4.2" fill="#0155BF" stroke="#ffffff" stroke-width="2"/>
+<text x="341" y="271.334" text-anchor="middle" fill="#282828" font-size="13" font-weight="500" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">562.9</text>
+<circle cx="606" cy="258.326" r="4.2" fill="#0155BF" stroke="#ffffff" stroke-width="2"/>
+<text x="608" y="276.326" text-anchor="end" fill="#282828" font-size="13" font-weight="500" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">526.5</text>
 </svg>
