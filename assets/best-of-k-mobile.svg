@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg role="img" aria-labelledby="title desc" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="660" height="576" viewBox="0 0 219.997 191.998">
 <title id="title">Best-of-K noise sampling</title>
-<desc id="desc">(a) With a single noise draw, minimizing squared error against multimodal futures collapses predictions to the blurry conditional mean. (b) With Best-of-K training, four independent noise draws yield four candidate residuals and only the candidate closest to the recorded target receives a gradient.</desc>
+<desc id="desc">(a) With a single noise draw, expected squared error against multimodal futures pulls predictions to the blurry conditional mean. (b) With Best-of-K training, four independent noise draws yield four candidate residuals and only the candidate closest to the recorded target receives a gradient.</desc>
 <defs>
 <g>
 <g id="glyph-0-0">

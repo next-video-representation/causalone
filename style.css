@@ -784,7 +784,7 @@ output {
 
 .matrix {
   display: grid;
-  grid-template-columns: 78px minmax(0, 1fr);
+  grid-template-columns: 88px minmax(0, 1fr);
   gap: 8px;
 }
 #examples {

@@ -1,4 +1,4 @@
-# CausalOne
+# Video Velocity Model
 
 [Toward Fully Causal, One-Step Video Generation](https://next-video-representation.github.io/causalone/)
 

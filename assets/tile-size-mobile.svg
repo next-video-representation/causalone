@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" width="360" height="254" viewBox="0 0 360 254" font-family="GT America, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif">
 <title id="title">FVD by tile size at 20,000 steps</title>
-<desc id="desc">Scores for the whole frame, 4 by 4 and 1 by 1 tiles are 526.5, 502.9, 375.5 for CausalOne. Lower is better.</desc>
+<desc id="desc">Scores for the whole frame, 4 by 4 and 1 by 1 tiles are 526.5, 502.9, 375.5 for Video Velocity Model. Lower is better.</desc>
 <rect width="360" height="254" fill="#ffffff"/>
 <text text-anchor="middle" transform="translate(13 112) rotate(-90)" fill="#282828" font-size="13" font-weight="400">VideoMAE-v2 FVD</text>
 <text x="55" y="198.75" text-anchor="end" fill="#6b6866" font-size="12" font-weight="400">350</text>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg role="img" aria-labelledby="title desc" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1377" height="303" viewBox="0 0 458.995 100.999">
-<title id="title">CausalOne at inference</title>
-<desc id="desc">(a) The frame history conditions all 64 latent tokens of the next frame. A gray grid marks an unseen future frame. (b) A causal transformer takes the frame history and a Gaussian noise sample. It predicts a residual, which is added to the most recent latent in one step.</desc>
+<title id="title">Video Velocity Model at inference</title>
+<desc id="desc">(a) The frame history conditions all 64 latent tokens of the next frame. A gray grid marks an unseen future frame. (b) A causal transformer takes the frame history and a Gaussian noise sample to predict an inter-frame residual, and a temporal skip path adds it to the current latent in one step.</desc>
 <defs>
 <g>
 <g id="glyph-0-0">
