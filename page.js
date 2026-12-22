@@ -13,14 +13,11 @@
     const toggle = controls.querySelector('.toggle');
     const range = controls.querySelector('input');
     const counter = controls.querySelector('output');
-    const marks = controls.querySelector('.marks');
     const end = Number(range.max);
     let frame = reducedMotion.matches ? end : 0;
     let playing = !reducedMotion.matches;
     let interval;
     let selected = 0;
-    let highlighted = false;
-    let detailHighlighted = true;
 
     function annotations(container) {
       return [...container.querySelectorAll('circle[data-path]')].map(ring => ({
@@ -53,12 +50,6 @@
       toggle.querySelector('span').textContent = (playing ? 'Pause' : 'Play') + (dialog.open ? '' : ' all');
     }
 
-    function updateHighlights() {
-      gallery.classList.toggle('show-marks', highlighted);
-      dialog.classList.toggle('show-marks', detailHighlighted);
-      marks.setAttribute('aria-pressed', dialog.open ? detailHighlighted : highlighted);
-    }
-
     function changeScene(index) {
       selected = (index + scenes.length) % scenes.length;
       const scene = scenes[selected];
@@ -76,7 +67,6 @@
         dialog.querySelector('#dialog-transport').append(controls);
         dialog.showModal();
         updatePlayback();
-        updateHighlights();
       });
     }
     dialog.querySelector('.next').onclick = () => changeScene(selected + 1);
@@ -98,7 +88,6 @@
       gallery.querySelector('.section-head').append(controls);
       comparison.replaceChildren();
       detailTracks = [];
-      updateHighlights();
       updatePlayback();
     });
     toggle.onclick = () => {
@@ -109,11 +98,6 @@
       playing = false;
       updatePlayback();
       show(Number(range.value));
-    };
-    marks.onclick = () => {
-      if (dialog.open) detailHighlighted = !detailHighlighted;
-      else highlighted = !highlighted;
-      updateHighlights();
     };
     document.addEventListener('visibilitychange', updatePlayback);
     reducedMotion.addEventListener('change', event => {
@@ -139,7 +123,6 @@
     });
     controls.hidden = false;
     show(frame);
-    updateHighlights();
     updatePlayback();
   }
 

@@ -634,10 +634,8 @@ a:visited {
   width: 100%;
   height: auto;
 }
-#main.post article.content img:where(:not(.viewport img)) {
-  max-width: 100%;
-}
 #main.post article.content img {
+  max-width: 100%;
   -webkit-user-drag: none;
   user-select: none;
 }
@@ -764,13 +762,6 @@ button:disabled {
 .transport button:active {
   transform: scale(0.97);
 }
-.transport .marks[aria-pressed="true"] {
-  background: var(--fg);
-  color: var(--bg);
-}
-.transport .marks[aria-pressed="true"]:hover {
-  background: var(--fg1);
-}
 .toggle {
   min-width: 88px;
   justify-content: center;
@@ -820,6 +811,8 @@ output {
   margin: 0;
 }
 .scene {
+  -webkit-appearance: none;
+  appearance: none;
   display: block;
   width: 100%;
   color: var(--fg);
@@ -854,10 +847,13 @@ output {
 }
 .views {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
   gap: 8px;
 }
 .view {
   min-width: 0;
+  width: 100%;
   display: block;
 }
 .model {
@@ -867,31 +863,37 @@ output {
 }
 .viewport {
   display: block;
+  width: 100%;
   position: relative;
-  aspect-ratio: 1;
+  aspect-ratio: 1 / 1;
   overflow: hidden;
   border-radius: 2px;
   background: var(--bg_code);
 }
-.viewport img,
-.viewport svg {
+.viewport > img,
+.viewport > svg {
   position: absolute;
   top: 0;
   height: 100%;
 }
-.viewport img {
-  width: 1700%;
-  max-width: none;
-  left: calc(var(--frame, var(--poster)) * -100%);
+#main.post article.content .viewport > img,
+dialog .viewport > img,
+.viewport > img {
+  width: 1700% !important;
+  min-width: 1700% !important;
+  max-width: none !important;
+  height: 100% !important;
+  aspect-ratio: auto !important;
+  left: calc(var(--frame, var(--poster, 0)) * -100%);
 }
-.viewport svg {
-  display: none;
+#main.post article.content .viewport > svg,
+dialog .viewport > svg,
+.viewport > svg {
+  display: block;
   left: 0;
   width: 100%;
+  height: 100%;
   pointer-events: none;
-}
-.show-marks .viewport svg {
-  display: block;
 }
 .viewport circle {
   fill: none;
@@ -1188,9 +1190,6 @@ dialog .toggle {
   .toggle {
     min-width: 76px;
   }
-  .marks .icon {
-    display: none;
-  }
 }
 
 @media screen and (max-width: 560px) and (orientation: portrait) {
@@ -1240,7 +1239,8 @@ dialog .toggle {
   #examples { grid-template-columns: 1fr 1fr; gap: 10pt 16pt; margin: 9pt auto; max-width: none; }
   .views { grid-template-columns: 1fr 1fr; gap: 6pt; max-width: 170pt; margin: auto; }
   .model { display: block; font-size: 9.5pt; margin-bottom: 2pt; }
-  .viewport img { left: calc(var(--poster) * -100%); }
+  #main.post article.content .viewport > img,
+  .viewport > img { left: calc(var(--poster, 0) * -100%); }
   .viewport svg { display: block; }
   .case figcaption { position: static; clip-path: none; width: auto; height: auto; font-size: 9pt; margin: 4pt 0; }
 }
