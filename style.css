@@ -174,16 +174,16 @@ a:visited {
   --post-formula-padding-y: 0.45rem;
   --toc-width: 210px;
   --toc-gap: 34px;
-  --sidenote-width: 220px;
-  --sidenote-gap: 42px;
+  --sidenote-width: 224px;
+  --sidenote-gap: 44px;
   counter-reset: sidenote-counter;
   animation: fadeIn 0.55s ease-in-out;
 }
 @media (min-width: 1200px) {
-  #main.post { max-width: 970px; }
+  #main.post { max-width: 970px; --sidenote-width: 224px; }
 }
 @media (min-width: 1400px) {
-  #main.post { max-width: 990px; --sidenote-width: 248px; --sidenote-gap: 56px; }
+  #main.post { max-width: 990px; --sidenote-width: 250px; --sidenote-gap: 64px; }
 }
 @media (min-width: 1600px) {
   #main.post { max-width: 1010px; --sidenote-width: 275px; --sidenote-gap: 64px; }
@@ -417,23 +417,24 @@ a:visited {
 #main.post .sidenote-number {
   counter-increment: sidenote-counter;
   pointer-events: none;
+  display: inline-block;
+  max-height: 2rem;
 }
 #main.post .sidenote-number::after,
 #main.post .sidenote::before {
-  font-family: var(--font-serif);
-  font-size: 0.72em;
-  line-height: 0;
-  vertical-align: super;
-  color: var(--fg2);
+  font-family: "Iowan Old Style BT", Georgia, serif;
+  font-size: 1em;
+  vertical-align: baseline;
+  color: inherit;
+  font-variant-position: super;
   font-weight: 400;
 }
 #main.post .sidenote-number::after {
   content: counter(sidenote-counter);
-  margin-left: 0.08em;
 }
 #main.post .sidenote::before {
   content: counter(sidenote-counter);
-  padding-right: 0.25rem;
+  padding-right: 0.2rem;
 }
 #main.post .sidenote {
   float: right;
@@ -441,18 +442,79 @@ a:visited {
   width: var(--sidenote-width);
   margin-right: calc(-1 * var(--sidenote-width) - var(--sidenote-gap));
   margin-left: var(--sidenote-gap);
-  margin-top: 0.25rem;
-  margin-bottom: 1.15rem;
+  margin-top: 0.3rem;
+  margin-bottom: 20px;
   font-family: var(--font-serif);
-  font-size: 0.88rem;
+  font-size: 0.9rem;
   font-weight: 400;
-  line-height: 1.42;
-  color: var(--fg2);
+  line-height: 1.4;
+  color: var(--fg);
   vertical-align: baseline;
   position: relative;
 }
 #main.post [data-toc-collision] {
   clear: right;
+}
+#main.post article.content .code-block-wrapper {
+  position: relative;
+  margin: 0.85rem 0 1.35rem;
+}
+#main.post article.content pre {
+  background-color: #0000000a;
+  border-radius: 0.45rem;
+  font-family: var(--font-mono);
+  position: relative;
+  overflow-x: auto;
+  padding: 1rem 2.25rem 1rem 1rem;
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+  font-variant-ligatures: none;
+  font-variant-numeric: normal;
+  font-weight: 400;
+}
+#main.post article.content pre code {
+  padding: 0 0.6rem 0 0.1rem;
+  color: var(--fg3);
+  font-family: inherit;
+  font-size: 13px;
+  white-space: pre;
+  word-break: normal;
+  overflow-wrap: normal;
+  display: block;
+  line-height: 1.45;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+#main.post article.content button.copy-button {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  background-color: transparent;
+  color: var(--fg4);
+  border: none;
+  border-radius: 0.3rem;
+  padding: 0.4rem;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s ease-in-out, background-color 0.15s ease-in-out, color 0.15s ease-in-out;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+}
+#main.post article.content .code-block-wrapper:hover .copy-button,
+#main.post article.content pre:hover + .copy-button,
+#main.post article.content button.copy-button:focus-visible {
+  opacity: 1;
+}
+#main.post article.content button.copy-button:hover {
+  opacity: 1;
+  background-color: color-mix(in srgb, var(--fg4) 8%, transparent);
+  color: var(--fg2);
+}
+#main.post article.content button.copy-button svg {
+  width: 1rem;
+  height: 1rem;
+  fill: currentColor;
 }
 #main.post article.content p {
   margin-top: 0;
@@ -920,7 +982,7 @@ dialog .toggle {
   line-height: 1.45;
 }
 
-/* Paginator / Back to top — Thinking Machines style */
+/* Paginator / Back to top & Site Footer — Thinking Machines style */
 #main.post .paginator {
   max-width: 660px;
   width: 100%;
@@ -947,6 +1009,28 @@ dialog .toggle {
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, var(--fg1) 20%, var(--bg) 20%);
   text-underline-offset: 2px;
+}
+
+.site-footer {
+  max-width: 660px;
+  width: 100%;
+  margin: 2.2rem auto 0;
+  padding: 0 1rem;
+  text-align: center;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--fg4);
+}
+.site-footer a {
+  color: var(--fg3);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--fg4) 30%, transparent);
+  text-underline-offset: 2px;
+}
+.site-footer a:hover {
+  color: var(--fg);
+  text-decoration-color: color-mix(in srgb, var(--fg) 40%, transparent);
 }
 
 /* Responsive layout — exact Thinking Machines 1279px breakpoint */
@@ -1122,7 +1206,9 @@ dialog .toggle {
   #main.post { width: auto; max-width: none; padding: 0; animation: none; }
   #main.post .left-toc,
   #main.post .paginator,
+  .site-footer,
   #main.post article.content .heading-anchor,
+  #main.post article.content button.copy-button,
   #main.post .sidenote,
   .section-head,
   .hint,

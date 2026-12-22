@@ -48,15 +48,16 @@
       <nav id="left-toc" class="left-toc" aria-label="Table of contents">
         <ul class="toc-list">
           <li class="toc-item"><a href="#introduction">Introduction</a></li>
-          <li class="toc-item"><a href="#residual">Predicting what changes</a></li>
-          <li class="toc-item"><a href="#mean">The trouble with a single guess</a></li>
+          <li class="toc-item"><a href="#residual">Frame residual prediction</a></li>
+          <li class="toc-item"><a href="#mean">Mean collapse in one-step regression</a></li>
           <li class="toc-item"><a href="#diffusion">Why squared error works for diffusion</a></li>
-          <li class="toc-item"><a href="#best-of-k">Four guesses during training</a></li>
-          <li class="toc-item"><a href="#depth">Refinement within one pass</a></li>
-          <li class="toc-item"><a href="#results">Comparison with diffusion</a></li>
-          <li class="toc-item"><a href="#patches">A different winner for each patch</a></li>
-          <li class="toc-item"><a href="#video">Do objects stay intact?</a></li>
-          <li class="toc-item"><a href="#sampling">How often does the ball bounce left?</a></li>
+          <li class="toc-item"><a href="#best-of-k">Best-of-K training</a></li>
+          <li class="toc-item"><a href="#depth">Effective depth in a single pass</a></li>
+          <li class="toc-item"><a href="#results">Comparison with multi-step diffusion</a></li>
+          <li class="toc-item"><a href="#patches">Patch-wise Best-of-K</a></li>
+          <li class="toc-item"><a href="#video">Qualitative comparisons</a></li>
+          <li class="toc-item"><a href="#sampling">Open questions</a></li>
+          <li class="toc-item"><a href="#citation">Citation</a></li>
         </ul>
       </nav>
 
@@ -65,91 +66,91 @@
           <p><strong>TL;DR.</strong> We propose a principled and effective framework to make pure causal, autoregressive, one-step video generation work.</p>
         </blockquote>
 
-        <p>Current diffusion-based video generation models lack two properties required for practical world models. <strong>They do not enforce pure frame-level causality, and they require multiple denoising steps to render each frame.</strong> Standard video diffusion models denoise entire clips at once with bidirectional attention, so frame <i>t</i> draws on information from future frames such as <i>t</i>&nbsp;+&nbsp;1. Allowing future frames to influence earlier ones violates causal inductive bias and requires generating the full clip at once, ruling out settings where future states are unknown.<label for="sn-1" class="sidenote-number" aria-label="Note 1"></label><input type="checkbox" id="sn-1" class="margin-toggle"><span class="sidenote"><a href="https://arxiv.org/abs/2506.08009" rel="noopener" target="_blank">Self Forcing: Bridging the Train-Test Gap in Autoregressive Video Diffusion</a> (Huang et al., 2025)</span> Even autoregressive diffusion models such as Self Forcing operate on multi-frame latent blocks, coupling frames within each block and delaying per-frame responses until the block completes.<label for="sn-2" class="sidenote-number" aria-label="Note 2"></label><input type="checkbox" id="sn-2" class="margin-toggle"><span class="sidenote"><a href="https://arxiv.org/abs/2611.17336" rel="noopener" target="_blank">Back to Pixels: Lifting Latent Video Diffusion into Pixel Space</a> (Song et al., 2026)</span> At the same time, these models rely on <a href="https://arxiv.org/abs/2602.10095" rel="noopener" target="_blank">multi-step denoising</a>, running multiple sequential network passes that make real-time generation difficult. Together, blockwise generation and iterative denoising limit their use in closed-loop domains such as robotics, which demand both real-time responsiveness and frame-by-frame temporal causality. <strong>How can we build a video generation model that achieves both frame-level causality and one-step generation?</strong></p>
+        <p>Current diffusion-based video generation models lack two properties required for practical world models. <strong>They do not enforce pure frame-level causality, and they require multiple denoising steps to render each frame.</strong> Standard video diffusion models denoise entire clips at once with bidirectional attention, so frame <i>t</i> draws on information from future frames such as <i>t</i>&nbsp;+&nbsp;1. Allowing future frames to influence earlier ones violates causal inductive bias and requires generating the full clip at once, ruling out settings where future states are unknown.<label for="sn-1" class="sidenote-number" aria-label="Note 1"></label><input type="checkbox" id="sn-1" class="margin-toggle"><span class="sidenote"><a href="https://arxiv.org/abs/2506.08009" rel="noopener" target="_blank">Self Forcing: Bridging the Train-Test Gap in Autoregressive Video Diffusion</a> (Huang et al, 2025)</span> Even autoregressive diffusion models such as Self Forcing operate on multi-frame latent blocks, coupling frames within each block and delaying per-frame responses until the block completes.<label for="sn-2" class="sidenote-number" aria-label="Note 2"></label><input type="checkbox" id="sn-2" class="margin-toggle"><span class="sidenote"><a href="https://arxiv.org/abs/2611.17336" rel="noopener" target="_blank">Back to Pixels: Lifting Latent Video Diffusion into Pixel Space</a> (Song et al, 2026)</span> At the same time, these models rely on multi-step denoising, running multiple sequential network passes that make real-time generation difficult.<label for="sn-3" class="sidenote-number" aria-label="Note 3"></label><input type="checkbox" id="sn-3" class="margin-toggle"><span class="sidenote"><a href="https://arxiv.org/abs/2602.10095" rel="noopener" target="_blank">Causality in Video Diffusers is Separable from Denoising</a> (Bai et al, 2026)</span> Together, blockwise generation and iterative denoising limit their use in closed-loop domains such as robotics, which demand both real-time responsiveness and frame-by-frame temporal causality. <strong>How can we build a video generation model that achieves both frame-level causality and one-step generation?</strong></p>
 
-        <p>A naive combination of frame-level causality and one-step denoising fails in standard video generation. Frame-level causality is hard because consecutive frames share most of their content, yet full-frame prediction forces the model to reconstruct the entire high-dimensional scene at every step. Since each generated frame feeds back as history for future predictions, small errors in reconstructing static details compound over time and degrade the rollout. <a href="https://arxiv.org/abs/2505.13447" rel="noopener" target="_blank">One-step denoising</a> is also difficult because a single frame history admits a <a href="https://arxiv.org/abs/2607.27372" rel="noopener" target="_blank">multimodal distribution</a> of valid futures, without intermediate noisy states to guide generation toward one mode. Because input noise is independent of the recorded target, standard reconstruction losses lead the model to ignore the noise and predict the conditional mean, collapsing distinct motions into blurry averages.</p>
+        <p>A naive combination of frame-level causality and one-step denoising fails in standard video generation. Frame-level causality is hard because consecutive frames share most of their content, yet full-frame prediction forces the model to reconstruct the entire high-dimensional scene at every step. Since each generated frame feeds back as history for future predictions, small errors in reconstructing static details compound over time and degrade the rollout. One-step denoising is also difficult because a single frame history admits a multimodal distribution of valid futures, without intermediate noisy states to guide generation toward one mode.<label for="sn-4" class="sidenote-number" aria-label="Note 4"></label><input type="checkbox" id="sn-4" class="margin-toggle"><span class="sidenote"><a href="https://arxiv.org/abs/2505.13447" rel="noopener" target="_blank">Mean Flows for One-step Generative Modeling</a> (Geng et al, 2025)</span> Because input noise is independent of the recorded target, standard reconstruction losses lead the model to ignore the noise and predict the conditional mean, collapsing distinct motions into blurry averages.<label for="sn-5" class="sidenote-number" aria-label="Note 5"></label><input type="checkbox" id="sn-5" class="margin-toggle"><span class="sidenote"><a href="https://arxiv.org/abs/2607.27372" rel="noopener" target="_blank">Explorative Modeling: Unlocking a Third Pretraining Axis and End-to-End Generation</a> (Gladstone, Ji, and Du, 2026)</span></p>
 
         <p>To make single-step autoregressive video generation work, we propose CausalOne, a framework illustrated in Figure 1 that combines three techniques.</p>
         <ul>
-          <li><strong>With frame residual prediction, we predict the difference between consecutive frames instead of reconstructing each full frame from scratch.</strong> At each step, the causal transformer outputs the inter-frame change and adds it to the current encoded frame to obtain the next frame. Isolating motion from static scene content lowers the intrinsic dimension of the target and reduces compounding drift across rollouts.</li>
-          <li><strong>We use a Best-of-K noise sampling strategy during training to overcome the mean-prediction collapse of one-step generation.</strong> For each frame history, we draw multiple Gaussian noise samples, generate candidate residuals, and update the network on the candidate closest to the recorded target. Different noise draws specialize across distinct future modes, while inference still uses a single noise sample and one forward pass.</li>
-          <li><strong>We increase the effective depth of the network to condense iterative denoising into a single forward pass.</strong> Multi-step diffusion models refine noisy frames by running the same network across many sequential steps. Letting deeper transformer blocks aggregate and refine earlier layer representations replaces those external denoising loops with layer-by-layer refinement inside one pass.</li>
+          <li><strong>With frame residual prediction, we predict the difference between consecutive frames instead of full frames.</strong> Adding the predicted change to the current encoded frame lowers the intrinsic dimension of the target and prevents static details from drifting across rollouts.</li>
+          <li><strong>We use a Best-of-K noise sampling strategy during training to overcome single-step mean collapse.</strong> Generating multiple noise-conditioned candidates per history and updating on the one closest to the target lets noise draws specialize across modes while keeping one-pass inference.</li>
+          <li><strong>We increase the effective depth of the network to condense iterative denoising into a single forward pass.</strong> Letting deeper transformer blocks aggregate and refine earlier layer representations replaces multi-step denoising loops with progressive layer-by-layer refinement inside one pass.</li>
         </ul>
 
         <section id="residual">
-          <h2>Predicting what changes</h2>
-          <p>Imagine filming a bouncing ball with a fixed camera. Subtract one frame from the next and most of the room disappears. What remains shows where the ball was and where it went.</p>
-          <p>During training, we subtract the current encoded frame from the next one. The resulting difference, or <em>residual</em>, is what CausalOne learns to predict.</p>
-          <p>The residual still has 64 tokens, but a few numbers describing the ball’s position and motion can explain most of the change. We expect residuals to vary in fewer independent ways than whole frames do. That is the intuition behind a lower <em>intrinsic dimension</em>.</p>
+          <h2>Frame residual prediction</h2>
+          <p>Consider filming a bouncing ball with a fixed camera. Subtracting one frame from the next cancels the static background, leaving the localized change between where the ball was and where it moved.</p>
+          <p>CausalOne applies this decomposition in latent space. We encode each frame as an 8&nbsp;×&nbsp;8 grid of 64 latent tokens, and train the causal transformer to predict the inter-frame <em>residual</em> obtained by subtracting the current encoded frame from the next one. At inference, adding the predicted residual to the current encoded frame produces the next frame, which appends to the conditioning history for subsequent steps.</p>
+          <p>Although the residual tensor retains all 64 tokens, most variation between consecutive frames is governed by low-dimensional object motion rather than full-scene texture and lighting. Concentrating model capacity on inter-frame changes reduces the <em>intrinsic dimension</em> of the prediction target and preserves static scene details without reconstructing them at every step.<label for="sn-6" class="sidenote-number" aria-label="Note 6"></label><input type="checkbox" id="sn-6" class="margin-toggle"><span class="sidenote"><a href="https://arxiv.org/abs/2511.13720" rel="noopener" target="_blank">Back to Basics: Let Denoising Generative Models Denoise</a> (Li and He, 2025)</span></p>
         </section>
 
         <section id="mean">
-          <h2>The trouble with a single guess</h2>
-          <p>Suppose the ball is equally likely to bounce one unit left or one unit right. If we minimize the average squared error in its displacement, our best guess is zero. Yet the ball always moves.</p>
-          <p>The same problem shows up when we predict an image. If we average the two possible frames pixel by pixel, we get two faint balls.</p>
+          <h2>Mean collapse in one-step regression</h2>
+          <p>Isolating the frame residual simplifies the target, yet training a single-step predictor with mean squared error still fails whenever future motion is uncertain. Suppose a ball is equally likely to bounce one unit left or one unit right from the same history. Minimizing expected squared error over displacement yields a prediction of zero, even though the ball moves in every recorded clip.</p>
+          <p>The same collapse appears in image and latent space. Averaging the two plausible future frames pixel by pixel produces a superposition with two faint balls rather than either valid trajectory.</p>
           <figure class="inline-diagram" data-owned-figure="true">
             <img class="mean-example" src="assets/ball-average.svg" alt="Half of a frame with a dark ball on the left plus half of one with it on the right gives a frame with two gray balls.">
           </figure>
-          <p>Why not give the network random noise to help it choose a direction? The noise is independent of the recorded bounce. If we score every guess separately by squared error, the model minimizes its expected loss by ignoring the noise and predicting the average.</p>
+          <p>Supplying random Gaussian noise as an additional input does not resolve this issue under a standard regression loss. Because the sampled noise is statistically independent of the recorded outcome, evaluating a single prediction by squared error encourages the network to ignore the noise and output the conditional mean.</p>
         </section>
 
         <section id="diffusion">
-          <h2>Why does squared error work for diffusion?</h2>
-          <p>Our Wan2.2 diffusion baseline also uses squared error. The key difference is what the model sees during training. A noisy version of the recorded clip can still carry information about which way the ball bounced.</p>
-          <p>We train it with <a href="https://arxiv.org/abs/2210.02747" rel="noopener" target="_blank">flow matching</a>. We keep the first frame fixed and encode the next 16 frames together as <i>y</i>. We mix <i>y</i> with Gaussian noise <i>ε</i> at a random noise level <i>s</i>.</p>
+          <h2>Why squared error works for diffusion</h2>
+          <p>Multi-step video diffusion models such as our Wan2.2 baseline also train with squared error yet generate sharp, distinct outcomes. The difference lies in what the network observes during training, since a partially noised target clip already carries signal about which future trajectory was realized.</p>
+          <p>We train the Wan2.2 baseline with flow matching.<label for="sn-7" class="sidenote-number" aria-label="Note 7"></label><input type="checkbox" id="sn-7" class="margin-toggle"><span class="sidenote"><a href="https://arxiv.org/abs/2210.02747" rel="noopener" target="_blank">Flow Matching for Generative Modeling</a> (Lipman et al, 2022)</span> Keeping the initial conditioning frame fixed, we encode the next 16 frames together as <i>y</i> and interpolate between <i>y</i> and Gaussian noise <i>ε</i> at a random noise level <i>s</i>&nbsp;∈&nbsp;[0,&nbsp;1].</p>
           <p class="equation" role="math" aria-label="y sub s equals one minus s times y, plus s times epsilon"><i>y</i><sub>s</sub> = (1 − <i>s</i>)<i>y</i> + <i>sε</i></p>
-          <p>At <i>s</i> = 0 we have the recorded clip. At <i>s</i> = 1 we have pure noise. The rate of change as <i>s</i> increases is <i>ε</i> − <i>y</i>. This is the <em>velocity</em> the model learns to predict, given the first frame, the noisy clip <i>y</i><sub>s</sub> and the noise level <i>s</i>.</p>
-          <p>To generate a clip, we start with noise and move from <i>s</i> = 1 to <i>s</i> = 0 in 100 <a href="https://arxiv.org/abs/2209.03003" rel="noopener" target="_blank">Euler steps</a>. At each step we predict the velocity and subtract one hundredth of it from the current clip. All 16 frames being generated can influence one another throughout this process.</p>
-          <p>Squared error still favors an average. Here it is the average velocity for the <em>current noisy clip</em>. Once a leftward bounce starts to appear, that information guides the next update. A different noise sample can lead to a rightward bounce.</p>
+          <p>Setting <i>s</i> = 0 recovers the clean recorded clip, whereas <i>s</i> = 1 yields pure Gaussian noise. Differentiating with respect to <i>s</i> gives the target <em>velocity</em> <i>ε</i> − <i>y</i>, which the network predicts from the conditioning frame, the noisy clip <i>y</i><sub>s</sub>, and the noise level <i>s</i>.</p>
+          <p>At inference, sampling starts from pure noise at <i>s</i> = 1 and integrates to <i>s</i> = 0 over 100 Euler steps.<label for="sn-8" class="sidenote-number" aria-label="Note 8"></label><input type="checkbox" id="sn-8" class="margin-toggle"><span class="sidenote"><a href="https://arxiv.org/abs/2209.03003" rel="noopener" target="_blank">Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow</a> (Liu, Gong, and Liu, 2022)</span> Each step evaluates the velocity network across the clip and subtracts one hundredth of the predicted velocity, allowing all 16 generated frames to attend to one another bidirectionally throughout sampling.</p>
+          <p>Squared error still estimates an average, namely the conditional mean velocity for the <em>current noisy state</em> <i>y</i><sub>s</sub>. Once early steps nudge the noisy clip toward a leftward bounce, that partial state disambiguates the remaining trajectory and guides subsequent updates toward a single sharp mode.</p>
         </section>
 
         <section id="best-of-k">
-          <h2>Four guesses during training, one at inference</h2>
-          <p>CausalOne sees only the frame history and independent noise. How can we give it a reason to use that noise?</p>
-          <p>For the same frame history, we draw four independent noise samples and predict four candidate residuals. We compare each candidate with the recorded residual and use the smallest mean squared error as the loss. This is <em>Best-of-K</em> with <i>K</i> = 4.</p>
-          <p>For the ball, always predicting zero movement gives a squared error of 1. Now let each guess independently pick left or right with equal probability. If any guess matches the bounce, the loss is zero. All four miss with probability (½)⁴ = 1/16. In that case, every guess is two units off, so the squared error is 4. The expected loss falls to 4/16 = 0.25.</p>
-          <p>The loss now rewards the model for learning both directions. At generation time, we draw noise once and use the resulting prediction directly.</p>
+          <h2>Best-of-K training</h2>
+          <p>Unlike a multi-step denoiser, CausalOne observes only clean past frames and fresh Gaussian noise with no intermediate noisy state. To incentivize the network to use that noise rather than ignore it, we replace single-sample regression during training with a <em>Best-of-K</em> objective.</p>
+          <p>Given the same frame history, we draw <i>K</i> = 4 independent Gaussian noise samples and run the transformer to produce four candidate residuals. We compute the mean squared error against the recorded residual for each candidate and backpropagate gradients only through the candidate with the smallest error.</p>
+          <p>Returning to the symmetric one-dimensional bounce, predicting zero displacement always incurs a squared error of 1. Under Best-of-4, suppose each candidate independently predicts left or right with equal probability. Whenever at least one candidate matches the recorded bounce, the loss is zero. All four candidates miss with probability (½)⁴ = 1/16, in which case each prediction is two units away and incurs a squared error of 4. The expected loss drops from 1 to 4/16 = 0.25.</p>
+          <p>Minimizing the minimum error across candidates rewards the model for partitioning the Gaussian noise distribution across distinct future modes. Because this search happens during training, inference still draws a single noise sample and generates the next frame in one forward pass.</p>
         </section>
 
         <section id="depth">
-          <h2>Refinement within one pass</h2>
-          <p>A diffusion model can refine a clip over many denoising steps. Can successive layers of a transformer refine the next frame within a single forward pass?</p>
-          <p>Our small transformer has 16 layers. Its <em>effective depth</em> depends on how many of these layers contribute to refining the prediction.</p>
-          <p>In our standard transformer, each layer adds its output to a running sum. To increase effective depth, we also tried <a href="https://arxiv.org/abs/2603.15031" rel="noopener" target="_blank">attention residuals</a>. They let each layer learn how much weight to give earlier outputs. This change was separate from the models compared below.</p>
+          <h2>Effective depth in a single pass</h2>
+          <p>Multi-step diffusion models refine predictions iteratively across dozens of sequential forward passes. When generation is restricted to a single pass per frame, all representation refinement must occur sequentially across layers inside the network.</p>
+          <p>Our causal transformer comprises 16 blocks, and its <em>effective depth</em> reflects how actively successive layers refine the predicted residual rather than passing earlier representations through unchanged.</p>
+          <p>In a standard residual stream, each transformer block adds its output with unit weight to a running sum. To increase effective depth, we also investigated attention residuals, which allow each layer to learn adaptive weights over earlier layer outputs.<label for="sn-9" class="sidenote-number" aria-label="Note 9"></label><input type="checkbox" id="sn-9" class="margin-toggle"><span class="sidenote"><a href="https://arxiv.org/abs/2603.15031" rel="noopener" target="_blank">Attention Residuals</a> (Kimi Team, 2026)</span> That architectural exploration was conducted separately from the baseline experiments reported below.</p>
         </section>
 
         <section id="results">
-          <h2>How does CausalOne compare with diffusion?</h2>
-          <p>We trained two small transformers from scratch on the same mix of videos. Given one frame, each generates 16 more. CausalOne makes 16 forward passes, each predicting one new frame. Wan2.2 makes 100 passes over the clip. Each pass covers a different amount of video, so these counts alone cannot tell us which model is faster.</p>
-          <p>We compare generated clips with held-out recordings using <a href="https://arxiv.org/abs/1812.01717" rel="noopener" target="_blank">Fréchet Video Distance</a> (FVD). We use VideoMAE-v2 to extract features from each clip. Lower FVD indicates a closer match between the two feature distributions.</p>
+          <h2>Comparison with multi-step diffusion</h2>
+          <p>To evaluate CausalOne under controlled conditions, we trained two small transformers of matched scale from scratch on the same video training mixture. Given one conditioning frame, each model generates 16 future frames. CausalOne executes 16 causal forward passes, predicting one new frame per pass, whereas the Wan2.2 baseline executes 100 bidirectional passes over the full 16-frame clip. Because each forward pass processes a different number of tokens, pass counts alone do not determine wall-clock latency.</p>
+          <p>We measure distributional quality against held-out recordings using Fréchet Video Distance (FVD) computed over VideoMAE-v2 clip features, where lower values indicate closer alignment between generated and ground-truth feature distributions.<label for="sn-10" class="sidenote-number" aria-label="Note 10"></label><input type="checkbox" id="sn-10" class="margin-toggle"><span class="sidenote"><a href="https://arxiv.org/abs/1812.01717" rel="noopener" target="_blank">Towards Accurate Generative Models of Video: A New Metric &amp; Challenges</a> (Unterthiner et al, 2018)</span></p>
           <figure id="models" class="plot">
             <picture>
               <source media="(max-width: 520px)" srcset="assets/model-comparison-mobile.svg">
               <img data-zoomable="true" src="assets/model-comparison.svg" alt="At 10,000 and 20,000 training steps, VideoMAE-v2 FVD is 562.9 and 526.5 for CausalOne and 781.4 and 609.6 for Wan2.2.">
             </picture>
-            <figcaption><span class="fig-label">Figure 2:</span> The first evaluation was at 10,000 steps. At 20,000 steps, CausalOne scored 526.5 with whole-frame Best-of-4, compared with 609.6 for Wan2.2.</figcaption>
+            <figcaption><span class="fig-label">Figure 2:</span> VideoMAE-v2 FVD over training steps. Evaluated at 10,000 and 20,000 steps, CausalOne with whole-frame Best-of-4 reaches 562.9 and 526.5, compared with 781.4 and 609.6 for the 100-step Wan2.2 baseline.</figcaption>
           </figure>
-          <p>The two models do different amounts of work per training step. By step 20,000, CausalOne had used 15.4 times as much training compute as Wan2.2. The baseline reached a similar FVD of 522.0 at step 30,000. The ranking at 20,000 steps also depends on the feature encoder. Using I3D favors Wan2.2.</p>
+          <p>Two experimental caveats are important when interpreting Figure 2. First, evaluating four candidates across unrolled frames requires more work per optimization step, so by step 20,000 CausalOne has consumed 15.4 times the training compute of Wan2.2, which reaches a comparable FVD of 522.0 at step 30,000. Second, the relative ranking at step 20,000 depends on the evaluation backbone, as computing FVD with I3D features favors Wan2.2.</p>
         </section>
 
         <section id="patches">
-          <h2>A different winner for each patch</h2>
-          <p>Imagine two balls bouncing independently. One guess tracks the first ball closely. Another tracks the second. Choosing a single winner for the whole frame discards one of those useful predictions.</p>
-          <p>With <em>patch-wise Best-of-K</em>, we choose the closest guess for each tile and average the winning errors. Dividing the 8&nbsp;×&nbsp;8 grid into four 4&nbsp;×&nbsp;4 tiles lets each tile have its own winner. With 1&nbsp;×&nbsp;1 tiles, every token gets its own winner.</p>
+          <h2>Patch-wise Best-of-K</h2>
+          <p>Whole-frame Best-of-K selects a single winning candidate for the entire image, which scales poorly when multiple objects move independently. If two balls bounce simultaneously, one candidate may match the first ball while another candidate matches the second, and picking one global winner discards useful supervision on the remaining region.</p>
+          <p>To factor exploration spatially, <em>patch-wise Best-of-K</em> selects the lowest-error candidate independently within each spatial tile and averages the winning tile errors. Partitioning the 8&nbsp;×&nbsp;8 token grid into four 4&nbsp;×&nbsp;4 tiles allows four regional winners per frame, while 1&nbsp;×&nbsp;1 tiles assign an independent winner to each of the 64 tokens.</p>
           <figure id="tiles" class="plot">
             <picture>
               <source media="(max-width: 520px)" srcset="assets/tile-size-mobile.svg">
               <img data-zoomable="true" src="assets/tile-size.svg" alt="At 20,000 steps, VideoMAE-v2 FVD falls from 526.5 with a whole-frame winner to 502.9 for 4 by 4 tiles and 375.5 for 1 by 1 tiles.">
             </picture>
-            <figcaption><span class="fig-label">Figure 3:</span> At 20,000 steps, one winner per token lowered FVD by 28.7% relative to one winner per frame. All three runs used four guesses and the same training compute.</figcaption>
+            <figcaption><span class="fig-label">Figure 3:</span> Effect of Best-of-4 tile granularity on VideoMAE-v2 FVD. At 20,000 steps under identical training compute, selecting one winner per token lowers FVD to 375.5, a 28.7% reduction relative to a single whole-frame winner at 526.5.</figcaption>
           </figure>
-          <p>The tile size affects only how we compute the training loss. At generation time, the transformer still predicts all 64 token changes together in one pass.</p>
+          <p>Tile granularity changes only how the training loss aggregates candidate errors. At inference, all tokens remain coupled through self-attention, and the transformer still predicts all 64 token residuals jointly in a single forward pass.</p>
         </section>
 
         <section id="video" aria-labelledby="gallery-title">
-          <h2 id="gallery-title">Do objects stay intact from frame to frame?</h2>
-          <p>When a gripper touches an object, does the object keep its shape? Even a low FVD can hide a disappearing object or a broken joint.</p>
-          <p>Each pair starts from the same image. <span class="hint">Select a scene for a closer look or turn on highlights to see which details to follow.</span></p>
+          <h2 id="gallery-title">Qualitative comparisons</h2>
+          <p>Distributional metrics such as FVD can obscure local physical artifacts during contact-rich manipulation, including deformed rigid objects or disconnected robot joints.</p>
+          <p>The synchronized rollouts below compare Wan2.2 and CausalOne starting from identical initial frames. <span class="hint">Select any scene to enlarge the pair or toggle highlights to track key contact regions.</span></p>
           <div class="gallery-block" data-toc-collision="true">
             <div class="section-head">
               <div class="transport" hidden>
@@ -297,13 +298,26 @@
               </div>
             </div>
           </div>
-          <p>These five FineART scenes show an earlier version of CausalOne. It preserves fine details in these examples, though it also predicts less motion in several clips.</p>
+          <p>These five FineART scenes come from an earlier CausalOne checkpoint. CausalOne preserves fine object and joint geometry across contact events in these examples, though it predicts smaller motion amplitude than Wan2.2 in several clips.</p>
         </section>
 
         <section id="sampling">
-          <h2>How often does the ball bounce left?</h2>
-          <p>Choosing a winner for each token lowered FVD without adding a second pass. But neither FVD nor a sharp frame tells us whether the model generates each outcome as often as it occurs.</p>
-          <p>Suppose the ball bounces left nine times out of ten. Best-of-K rewards the model for covering both directions. To test whether it learns the odds as well, we could replay the same lead-up to the bounce 100 times, drawing fresh noise each time. Would the ball go left about 90 times?</p>
+          <h2>Open questions</h2>
+          <p>Assigning an independent Best-of-K winner to each token substantially reduced FVD without adding inference passes. However, neither distributional FVD nor per-frame sharpness establishes whether the model recovers calibrated mode probabilities in addition to mode coverage.</p>
+          <p>Consider a state from which a ball bounces left 90% of the time and right 10% of the time. Best-of-K rewards the network for covering both outcomes, leaving open whether repeated one-step rollouts with fresh Gaussian noise reproduce the 90-to-10 empirical frequency. Characterizing mode calibration alongside compute-matched scaling and motion amplitude on contact-rich manipulation tasks remains an important direction for future work.</p>
+        </section>
+
+        <section id="citation">
+          <h2>Citation</h2>
+          <p>Please cite this work as:</p>
+          <pre><code>CausalOne Team, "Toward Fully Causal, One-Step Video Generation", 2026.</code></pre>
+          <p>Or use the BibTeX citation:</p>
+          <pre><code>@misc{causalone2026,
+  author = {CausalOne Team},
+  title = {Toward Fully Causal, One-Step Video Generation},
+  year = {2026},
+  note = {https://next-video-representation.github.io/causalone/}
+}</code></pre>
         </section>
       </article>
     </div>
@@ -313,6 +327,10 @@
       <a href="#top" id="back-to-top" class="link" title="Go to top">back to top</a>
       <span></span>
     </div>
+
+    <footer class="site-footer">
+      <p>Website template and styling adapted from <a href="https://thinkingmachines.ai/blog/lora/" rel="noopener" target="_blank">Thinking Machines Lab</a>.</p>
+    </footer>
   </main>
 </div>
 

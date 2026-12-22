@@ -192,7 +192,8 @@
       const lr = entry.link.getBoundingClientRect();
       const tr = toc.getBoundingClientRect();
       if (lr.height === 0) return;
-      const y = lr.top - tr.top + toc.scrollTop + lr.height / 2;
+      const lineH = parseFloat(getComputedStyle(entry.link).lineHeight) || lr.height;
+      const y = lr.top - tr.top + toc.scrollTop + Math.min(lr.height, lineH) / 2;
       marker.style.setProperty('--toc-active-marker-y', y + 'px');
       toc.classList.add('has-active-marker');
     }
@@ -305,6 +306,32 @@
     for (const img of postRoot.querySelectorAll('img')) {
       img.setAttribute('draggable', 'false');
       img.addEventListener('dragstart', e => e.preventDefault());
+    }
+
+    // Copy-to-clipboard button on code/citation blocks (Thinking Machines post.min.js)
+    const copyIcon = '<svg aria-hidden="true" focusable="false" role="img" viewBox="0 0 16 16" width="1rem" height="1rem" fill="currentColor"><path d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 0 1 0 1.5h-1.5a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-1.5a.75.75 0 0 1 1.5 0v1.5A1.75 1.75 0 0 1 9.25 16h-7.5A1.75 1.75 0 0 1 0 14.25Z"></path><path d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z"></path></svg>';
+    const checkIcon = '<svg aria-hidden="true" focusable="false" role="img" viewBox="0 0 16 16" width="1rem" height="1rem" fill="currentColor"><path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z"></path></svg>';
+    for (const code of article.querySelectorAll('pre > code')) {
+      const pre = code.parentNode;
+      if (pre.parentNode.classList.contains('code-block-wrapper')) continue;
+      const wrapper = document.createElement('div');
+      wrapper.className = 'code-block-wrapper';
+      pre.parentNode.insertBefore(wrapper, pre);
+      wrapper.appendChild(pre);
+      const btn = document.createElement('button');
+      btn.className = 'copy-button';
+      btn.type = 'button';
+      btn.setAttribute('aria-label', 'Copy citation to clipboard');
+      btn.setAttribute('title', 'Copy code');
+      btn.innerHTML = copyIcon;
+      btn.addEventListener('click', () => {
+        if (!navigator.clipboard) return;
+        navigator.clipboard.writeText(code.textContent).then(() => {
+          btn.innerHTML = checkIcon;
+          setTimeout(() => { btn.innerHTML = copyIcon; }, 1600);
+        }).catch(() => {});
+      });
+      wrapper.appendChild(btn);
     }
   }
 
