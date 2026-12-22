@@ -130,20 +130,3 @@ controls.hidden = false;
 show(frame);
 updateHighlights();
 updatePlayback();
-
-const links = [...document.querySelectorAll('nav a')];
-const sections = links.map(link => document.querySelector(link.hash));
-function updateNavigation() {
-  let current = 0;
-  for (const [i,section] of sections.entries()) {
-    if (section.getBoundingClientRect().top <= 117) current = i;
-  }
-  if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) current = links.length - 1;
-  links.forEach((link,i) => {
-    if (i === current) link.setAttribute('aria-current','location');
-    else link.removeAttribute('aria-current');
-  });
-}
-window.addEventListener('scroll',updateNavigation,{passive:true});
-window.addEventListener('resize',updateNavigation);
-updateNavigation();
