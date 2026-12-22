@@ -34,6 +34,16 @@
       </div>
     </div>
 
+    <div class="post-cover">
+      <figure id="method">
+        <picture>
+          <source media="(max-width: 660px)" srcset="assets/architecture-mobile.svg">
+          <img class="architecture cover-image" data-zoomable="true" src="assets/architecture.svg" loading="eager" fetchpriority="high" alt="The transformer uses the frame history and Gaussian noise to predict changes to all 64 tokens at once. Adding these changes to the current frame gives the next frame.">
+        </picture>
+        <figcaption><span class="fig-label">Figure 1:</span> (a) We encode each frame independently as an 8&nbsp;×&nbsp;8 grid of tokens. (b) In one forward pass, the transformer predicts changes to all 64 tokens using only the frames so far and fresh noise.</figcaption>
+      </figure>
+    </div>
+
     <div class="post-content-shell">
       <nav id="left-toc" class="left-toc" aria-label="Table of contents">
         <ul class="toc-list">
@@ -60,14 +70,6 @@
         <p>Satisfying both properties at once is difficult because each constraint removes a mechanism that existing video models rely on. To enforce causality, discrete autoregressive models quantize frames into tokens and decode them one by one, trading visual fidelity for sequential token prediction. Continuous frame-level models avoid token quantization, yet conditioning on self-generated history introduces exposure bias and compounds errors across rollouts. Achieving <a href="https://arxiv.org/abs/2505.13447" rel="noopener" target="_blank">one-step generation</a> is also hard because future video frames follow a <a href="https://arxiv.org/abs/2607.27372" rel="noopener" target="_blank">multimodal distribution</a>. A single frame history admits many valid future trajectories, while each training clip records just one. Multi-step diffusion models handle this ambiguity by factoring generation into small denoising steps whose noisy intermediate states guide each update toward a single mode. A direct one-step model instead receives clean past frames and independent Gaussian noise, with nothing coupling a noise draw to the recorded outcome. Minimizing a standard reconstruction loss leads the network to ignore the noise and predict the conditional mean across modes. Distinct motions collapse into blurry averages, compounding drift during causal rollouts.</p>
 
         <p>To make single-step autoregressive video generation work, we build CausalOne around three methods. First, we shift from direct frame prediction to frame residual prediction, modeling inter-frame changes to reduce the intrinsic dimension of the prediction target. Second, we employ a Best-of-K training strategy that scores multiple noise-conditioned candidates and updates the closest match, addressing the mean-prediction issue of single-step generation without extra inference passes. Third, we increase the effective depth of the network, condensing the iterative denoising process of diffusion models into layer-by-layer refinement within a single forward pass. Figure 1 illustrates the resulting CausalOne framework. At each step, a causal transformer predicts the residual from past encoded frames and fresh Gaussian noise in one pass and adds it to the current frame.</p>
-
-        <figure id="method">
-          <picture>
-            <source media="(max-width: 660px)" srcset="assets/architecture-mobile.svg">
-            <img class="architecture" data-zoomable="true" src="assets/architecture.svg" alt="The transformer uses the frame history and Gaussian noise to predict changes to all 64 tokens at once. Adding these changes to the current frame gives the next frame.">
-          </picture>
-          <figcaption><span class="fig-label">Figure 1:</span> (a) We encode each frame independently as an 8&nbsp;×&nbsp;8 grid of tokens. (b) In one forward pass, the transformer predicts changes to all 64 tokens using only the frames so far and fresh noise.</figcaption>
-        </figure>
 
         <section id="residual">
           <h2>Predicting what changes</h2>

@@ -300,8 +300,9 @@
       heading.appendChild(wrap);
     }
 
-    // Prevent accidental image dragging inside prose
-    for (const img of article.querySelectorAll('img')) {
+    // Prevent accidental image dragging inside post
+    const postRoot = document.getElementById('main') || article;
+    for (const img of postRoot.querySelectorAll('img')) {
       img.setAttribute('draggable', 'false');
       img.addEventListener('dragstart', e => e.preventDefault());
     }
@@ -310,13 +311,14 @@
   // --- 4. Pure-white click-to-zoom lightbox for figures ---
   const zoomOverlay = document.getElementById('zoom-overlay');
   const zoomImage = document.getElementById('zoom-image');
-  if (zoomOverlay && zoomImage && article) {
+  const zoomRoot = document.getElementById('main') || article;
+  if (zoomOverlay && zoomImage && zoomRoot) {
     function closeZoom() {
       zoomOverlay.hidden = true;
       zoomImage.removeAttribute('src');
       zoomImage.alt = '';
     }
-    for (const img of article.querySelectorAll('img[data-zoomable="true"]')) {
+    for (const img of zoomRoot.querySelectorAll('img[data-zoomable="true"]')) {
       img.addEventListener('click', () => {
         zoomImage.src = img.currentSrc || img.src;
         zoomImage.alt = img.alt || '';

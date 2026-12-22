@@ -201,6 +201,48 @@ a:visited {
   text-align: center;
   margin-bottom: 2.35rem;
 }
+#main.post .post-heading:has(~ .post-cover) {
+  margin-bottom: 0;
+}
+#main.post .post-cover {
+  text-align: center;
+  margin: 2rem auto 2.35rem;
+  width: 100%;
+  max-width: 800px;
+}
+#main.post .post-cover figure {
+  margin: 0;
+  padding: 0;
+}
+#main.post .post-cover picture,
+#main.post .post-cover picture img,
+#main.post .post-cover .cover-image {
+  display: block;
+  width: 100%;
+  max-width: 800px;
+  height: auto;
+  margin: 0 auto;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+#main.post .post-cover img[data-zoomable="true"] {
+  cursor: zoom-in;
+}
+#main.post .post-cover figcaption {
+  display: block;
+  width: 100%;
+  margin: var(--post-caption-gap) auto 0;
+  font-size: var(--post-caption-font-size);
+  line-height: 1.4;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  text-align: left;
+  color: var(--fg3);
+}
+#main.post .post-cover figcaption .fig-label {
+  font-weight: 500;
+  color: var(--fg2);
+}
 #main.post .post-title {
   font-family: var(--font-serif);
   font-size: 1.875rem;
@@ -977,6 +1019,7 @@ dialog .toggle {
   #main.post .post-content-shell > article.content { max-width: none; }
   body { font-size: 10.5pt; line-height: 1.45; }
   #main.post .post-title { font-size: 20pt; margin-top: 0; }
+  #main.post .post-cover { margin: 12pt auto 14pt; max-width: none; }
   #main.post article.content h2 { font-size: 14pt; margin-top: 16pt; margin-bottom: 6pt; break-after: avoid; }
   #main.post article.content blockquote { margin-bottom: 9pt; padding-left: 9pt; }
   #main.post article.content p { margin-bottom: 7pt; }
