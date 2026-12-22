@@ -174,19 +174,22 @@ a:visited {
   --post-formula-padding-y: 0.45rem;
   --toc-width: 210px;
   --toc-gap: 34px;
+  --sidenote-width: 220px;
+  --sidenote-gap: 42px;
+  counter-reset: sidenote-counter;
   animation: fadeIn 0.55s ease-in-out;
 }
 @media (min-width: 1200px) {
   #main.post { max-width: 970px; }
 }
 @media (min-width: 1400px) {
-  #main.post { max-width: 990px; }
+  #main.post { max-width: 990px; --sidenote-width: 248px; --sidenote-gap: 56px; }
 }
 @media (min-width: 1600px) {
-  #main.post { max-width: 1010px; }
+  #main.post { max-width: 1010px; --sidenote-width: 275px; --sidenote-gap: 64px; }
 }
 @media (min-width: 1800px) {
-  #main.post { max-width: 1030px; }
+  #main.post { max-width: 1030px; --sidenote-width: 300px; --sidenote-gap: 64px; }
 }
 @keyframes fadeIn {
   0% { opacity: 0; }
@@ -403,6 +406,53 @@ a:visited {
 #main.post article.content blockquote strong {
   color: var(--fg);
   font-weight: 600;
+}
+#main.post article.content strong {
+  font-weight: 600;
+  color: var(--fg);
+}
+#main.post input.margin-toggle {
+  display: none;
+}
+#main.post .sidenote-number {
+  counter-increment: sidenote-counter;
+  pointer-events: none;
+}
+#main.post .sidenote-number::after,
+#main.post .sidenote::before {
+  font-family: var(--font-serif);
+  font-size: 0.72em;
+  line-height: 0;
+  vertical-align: super;
+  color: var(--fg2);
+  font-weight: 400;
+}
+#main.post .sidenote-number::after {
+  content: counter(sidenote-counter);
+  margin-left: 0.08em;
+}
+#main.post .sidenote::before {
+  content: counter(sidenote-counter);
+  padding-right: 0.25rem;
+}
+#main.post .sidenote {
+  float: right;
+  clear: right;
+  width: var(--sidenote-width);
+  margin-right: calc(-1 * var(--sidenote-width) - var(--sidenote-gap));
+  margin-left: var(--sidenote-gap);
+  margin-top: 0.25rem;
+  margin-bottom: 1.15rem;
+  font-family: var(--font-serif);
+  font-size: 0.88rem;
+  font-weight: 400;
+  line-height: 1.42;
+  color: var(--fg2);
+  vertical-align: baseline;
+  position: relative;
+}
+#main.post [data-toc-collision] {
+  clear: right;
 }
 #main.post article.content p {
   margin-top: 0;
@@ -884,6 +934,30 @@ dialog .toggle {
   #main.post .left-toc {
     display: none;
   }
+  #main.post .sidenote {
+    display: none;
+    position: static;
+    float: none;
+    width: 100%;
+    margin: 0.65rem 0;
+    padding: 0.55rem 0.85rem;
+    background: var(--bg_code);
+    border-radius: 4px;
+    clear: both;
+  }
+  #main.post .margin-toggle:checked + .sidenote {
+    display: block;
+  }
+  #main.post .sidenote-number {
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  #main.post .sidenote-number::after {
+    color: var(--fg);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--fg4) 40%, transparent);
+    text-underline-offset: 2px;
+  }
   #main.post .post-content-shell {
     display: block;
   }
@@ -1029,6 +1103,7 @@ dialog .toggle {
   #main.post .left-toc,
   #main.post .paginator,
   #main.post article.content .heading-anchor,
+  #main.post .sidenote,
   .section-head,
   .hint,
   .scene-name svg,
