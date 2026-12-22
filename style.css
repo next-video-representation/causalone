@@ -459,6 +459,26 @@ a:visited {
   margin-bottom: 1.45rem;
   text-wrap: pretty;
 }
+#main.post article.content p:has(+ ul),
+#main.post article.content p:has(+ ol) {
+  margin-bottom: 0.9rem;
+}
+#main.post article.content ul {
+  list-style: square;
+  margin: 0 0 1.55rem 1.5rem;
+}
+#main.post article.content ol {
+  list-style: decimal;
+  margin: 0 0 1.55rem 1.75rem;
+}
+#main.post article.content li {
+  margin-bottom: 0.8rem;
+  padding-left: 0.2rem;
+  text-wrap: pretty;
+}
+#main.post article.content li:last-child {
+  margin-bottom: 0;
+}
 #main.post article.content :last-child {
   margin-bottom: 0;
 }
@@ -1120,7 +1140,9 @@ dialog .toggle {
   #main.post article.content h2 { font-size: 14pt; margin-top: 16pt; margin-bottom: 6pt; break-after: avoid; }
   #main.post article.content blockquote { margin-bottom: 9pt; padding-left: 9pt; }
   #main.post article.content p { margin-bottom: 7pt; }
-  blockquote, figure, p { break-inside: avoid; }
+  #main.post article.content ul { margin: 4pt 0 8pt 15pt; }
+  #main.post article.content li { margin-bottom: 4pt; }
+  blockquote, figure, li, p { break-inside: avoid; }
   #diffusion, #results, #video { break-before: page; }
   .matrix { display: block; }
   #examples { grid-template-columns: 1fr 1fr; gap: 10pt 16pt; margin: 9pt auto; max-width: none; }
