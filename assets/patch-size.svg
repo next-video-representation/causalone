@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" width="640" height="344" viewBox="0 0 640 344" font-family="GT America, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif">
-<title id="title">FVD by tile size at 20,000 steps</title>
-<desc id="desc">Scores for the whole frame, 4 by 4 and 1 by 1 tiles are 526.5, 502.9, 375.5 for Video Velocity Model. Lower is better.</desc>
+<title id="title">FVD by patch size at 20,000 steps</title>
+<desc id="desc">Scores for 8 by 8 full-frame, 4 by 4, and 1 by 1 patches are 526.5, 502.9, 375.5 for Video Velocity Model. Lower is better.</desc>
 <rect width="640" height="344" fill="#ffffff"/>
 <text text-anchor="middle" transform="translate(16 153) rotate(-90)" fill="#282828" font-size="14.5" font-weight="400">VideoMAE-v2 FVD</text>
 <text x="67" y="275.625" text-anchor="end" fill="#6b6866" font-size="13.5" font-weight="400">350</text>
@@ -15,7 +15,7 @@
 <line x1="76" y1="46.125" x2="606" y2="46.125" stroke="#ecebe8" stroke-width="1"/>
 <line x1="148" y1="18" x2="148" y2="288" stroke="#ecebe8" stroke-width="1"/>
 <line x1="148" y1="288" x2="148" y2="292" stroke="#c9c8c5" stroke-width="1"/>
-<text x="148" y="309" text-anchor="middle" fill="#6b6866" font-size="13.5" font-weight="400">Frame (8 × 8)</text>
+<text x="148" y="309" text-anchor="middle" fill="#6b6866" font-size="13.5" font-weight="400">8 × 8 (frame)</text>
 <line x1="341" y1="18" x2="341" y2="288" stroke="#ecebe8" stroke-width="1"/>
 <line x1="341" y1="288" x2="341" y2="292" stroke="#c9c8c5" stroke-width="1"/>
 <text x="341" y="309" text-anchor="middle" fill="#6b6866" font-size="13.5" font-weight="400">4 × 4</text>
@@ -24,7 +24,7 @@
 <text x="534" y="309" text-anchor="middle" fill="#6b6866" font-size="13.5" font-weight="400">1 × 1</text>
 <line x1="76" y1="18" x2="76" y2="288" stroke="#c9c8c5" stroke-width="1.1"/>
 <line x1="76" y1="288" x2="606" y2="288" stroke="#c9c8c5" stroke-width="1.1"/>
-<text x="341" y="338" text-anchor="middle" fill="#282828" font-size="14.5" font-weight="400">Tile size (latent tokens)</text>
+<text x="341" y="338" text-anchor="middle" fill="#282828" font-size="14.5" font-weight="400">Patch size (latent tokens)</text>
 <line x1="148" y1="72.5478" x2="341" y2="99.0659" stroke="#0155BF" stroke-width="2.3"/>
 <line x1="341" y1="99.0659" x2="534" y2="242.422" stroke="#0155BF" stroke-width="2.3"/>
 <circle cx="148" cy="72.5478" r="4.2" fill="#0155BF" stroke="#ffffff" stroke-width="2"/>
