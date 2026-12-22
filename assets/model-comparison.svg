@@ -34,7 +34,7 @@
 <line x1="76" y1="49.6599" x2="341" y2="223.391" stroke="#E8832A" stroke-width="2.3" stroke-dasharray="6 4"/>
 <line x1="341" y1="223.391" x2="606" y2="246.931" stroke="#E8832A" stroke-width="2.3" stroke-dasharray="6 4"/>
 <circle cx="76" cy="49.6599" r="4.2" fill="#E8832A" stroke="#ffffff" stroke-width="2"/>
-<text x="82" y="42.6599" text-anchor="start" fill="#282828" font-size="13" font-weight="500" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">2,049.0</text>
+<text x="80.5" y="43.6599" text-anchor="start" fill="#282828" font-size="13" font-weight="500" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">2,049.0</text>
 <circle cx="341" cy="223.391" r="4.2" fill="#E8832A" stroke="#ffffff" stroke-width="2"/>
 <text x="351" y="213.391" text-anchor="middle" fill="#282828" font-size="13" font-weight="500" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">781.4</text>
 <circle cx="606" cy="246.931" r="4.2" fill="#E8832A" stroke="#ffffff" stroke-width="2"/>
@@ -45,7 +45,7 @@
 <line x1="76" y1="126.987" x2="341" y2="253.334" stroke="#0155BF" stroke-width="2.3"/>
 <line x1="341" y1="253.334" x2="606" y2="258.326" stroke="#0155BF" stroke-width="2.3"/>
 <circle cx="76" cy="126.987" r="4.2" fill="#0155BF" stroke="#ffffff" stroke-width="2"/>
-<text x="82" y="119.987" text-anchor="start" fill="#282828" font-size="13" font-weight="500" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">1,484.8</text>
+<text x="80.5" y="120.987" text-anchor="start" fill="#282828" font-size="13" font-weight="500" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">1,484.8</text>
 <circle cx="341" cy="253.334" r="4.2" fill="#0155BF" stroke="#ffffff" stroke-width="2"/>
 <text x="341" y="271.334" text-anchor="middle" fill="#282828" font-size="13" font-weight="500" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">562.9</text>
 <circle cx="606" cy="258.326" r="4.2" fill="#0155BF" stroke="#ffffff" stroke-width="2"/>
