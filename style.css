@@ -650,6 +650,9 @@ a:visited {
   max-width: 600px;
   margin: 0 auto;
 }
+#main.post article.content figure.plot + figure.plot {
+  margin-top: 1.15rem;
+}
 #main.post article.content .mean-example {
   display: block;
   width: 100%;

@@ -11,7 +11,7 @@
   <link rel="preload" href="assets/fonts/iowan-old-style_regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/iowan-old-style_bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/GT-America-Standard-Regular.latin.902b7d02c7347949.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=20261222-4">
+  <link rel="stylesheet" href="style.css?v=20261223-1">
   <style>.scene{-webkit-appearance:none;appearance:none;display:block;width:100%}.viewport{display:block;width:100%;aspect-ratio:1/1;position:relative;overflow:hidden}#main.post article.content .viewport>img,dialog .viewport>img,.viewport>img{position:absolute;top:0;width:1700%!important;min-width:1700%!important;max-width:none!important;height:100%!important;aspect-ratio:auto!important}#main.post article.content .viewport>svg,dialog .viewport>svg,.viewport>svg{display:block!important;position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}</style>
   <noscript><style>.hint,.scene-name .icon{display:none}.case figcaption{position:static;clip-path:none;width:auto;height:auto;font-size:13px}</style></noscript>
   <script defer src="page.js?v=20261222-4"></script>
@@ -71,7 +71,7 @@
         <ul>
           <li><strong>We find predicting inter-frame residuals beats reconstructing frames.</strong> Adding the predicted residual to the current frame latent acts as a temporal U-Net skip connection that preserves static details across rollouts.</li>
           <li><strong>We use patch-level Best-of-K sampling to overcome mean collapse.</strong> During training, we sample <i>K</i> noise candidates and update only the lowest-error match on each latent patch, while keeping one-step inference.</li>
-          <li><strong>We show our causal one-step model outperforms 100-step Wan2.2.</strong> With one causal pass per frame instead of 100 bidirectional steps, we achieve lower FVD and far less inference compute, reaching 526.5 frame-wise in Figure 2 and 375.5 patch-wise versus 609.6.</li>
+          <li><strong>We show our causal one-step model outperforms 100-step Wan2.2 in both quality and speed.</strong> With one causal pass per frame instead of 100 bidirectional steps, we reach lower FVD (526.5 frame-wise in Figure 2 and 375.5 patch-wise versus 609.6) while generating 16-frame clips 7.2× faster on a single H100 (100.7 versus 14.1&nbsp;FPS in Figure 3).</li>
         </ul>
         <figure id="intro-models" class="plot">
           <picture>
@@ -79,6 +79,13 @@
             <img data-zoomable="true" src="assets/model-comparison.svg" alt="At 0, 10,000, and 20,000 training steps, VideoMAE-v2 FVD is 1,484.8, 562.9, and 526.5 for Video Velocity Model and 2,049.0, 781.4, and 609.6 for Wan2.2.">
           </picture>
           <figcaption><span class="fig-label">Figure 2.</span> Validation FVD across training steps. Our one-step Video Velocity Model trained with frame-level Best-of-4 maintains lower FVD than the 100-step Wan2.2 baseline at every shared checkpoint, reaching 526.5 versus 609.6 at 20,000 steps.</figcaption>
+        </figure>
+        <figure id="intro-speed" class="plot">
+          <picture>
+            <source media="(max-width: 520px)" srcset="assets/inference-speed-mobile.svg">
+            <img data-zoomable="true" src="assets/inference-speed.svg" alt="On a single NVIDIA H100 GPU generating 16 frames at 128 by 128 resolution, Video Velocity Model reaches 100.7 FPS and 158.9 ms end-to-end latency (141.4 ms transformer generation plus 17.4 ms 2D autoencoder), 7.2 times faster than 100-step Wan2.2 at 14.1 FPS and 1,137.8 ms (890.7 ms transformer generation plus 247.0 ms 3D video VAE).">
+          </picture>
+          <figcaption><span class="fig-label">Figure 3.</span> End-to-end inference throughput and clip latency on one NVIDIA H100 GPU (16 generated 128&nbsp;×&nbsp;128 frames from one conditioning frame, batch size 1, BF16). Video Velocity Model reaches 100.7&nbsp;FPS (158.9&nbsp;ms median latency), 7.2× faster than 100-step Wan2.2 at 14.1&nbsp;FPS (1,137.8&nbsp;ms).</figcaption>
         </figure>
 
         <section id="residual">
@@ -89,48 +96,49 @@
               <source media="(max-width: 660px)" srcset="assets/residual-prediction-mobile.svg">
               <img data-zoomable="true" src="assets/residual-prediction.svg" alt="Panel a subtracts consecutive frame latents so static background tokens cancel and only moving tokens remain. Panel b shows two rollout steps with a temporal skip connection where each causal transformer pass adds only the predicted residual.">
             </picture>
-            <figcaption><span class="fig-label">Figure 3.</span> (a) Subtracting consecutive frame latents cancels static background tokens and leaves sparse motion in the inter-frame residual <i>r</i><sub>t</sub>. (b) During rollout, a temporal skip connection carries unchanged content forward while each causal pass predicts only <i>r̂</i><sub>t</sub>.</figcaption>
+            <figcaption><span class="fig-label">Figure 4.</span> (a) Subtracting consecutive frame latents cancels static background tokens and leaves sparse motion in the inter-frame residual <i>r</i><sub>t</sub>. (b) During rollout, a temporal skip connection carries unchanged content forward while each causal pass predicts only <i>r̂</i><sub>t</sub>.</figcaption>
           </figure>
-          <p>In Figure 3(a), static background tokens cancel out in <i>r</i><sub>t</sub>, lowering the target's intrinsic dimension so model capacity focuses on motion.<label for="sn-6" class="sidenote-number" aria-label="Note 6"></label><input type="checkbox" id="sn-6" class="margin-toggle"><span class="sidenote"><a href="https://arxiv.org/abs/2511.13720" rel="noopener" target="_blank">Back to Basics: Let Denoising Generative Models Denoise</a> (Li and He, 2025)</span> At inference, we add the predicted residual <i>r̂</i><sub>t</sub> to <i>x</i><sub>t</sub> through a temporal skip connection analogous to a U-Net, shown in Figure 3(b). This skip connection carries static regions forward without drift across rollouts.</p>
+          <p>In Figure 4(a), static background tokens cancel out in <i>r</i><sub>t</sub>, lowering the target's intrinsic dimension so model capacity focuses on motion.<label for="sn-6" class="sidenote-number" aria-label="Note 6"></label><input type="checkbox" id="sn-6" class="margin-toggle"><span class="sidenote"><a href="https://arxiv.org/abs/2511.13720" rel="noopener" target="_blank">Back to Basics: Let Denoising Generative Models Denoise</a> (Li and He, 2025)</span> At inference, we add the predicted residual <i>r̂</i><sub>t</sub> to <i>x</i><sub>t</sub> through a temporal skip connection analogous to a U-Net, shown in Figure 4(b). This skip connection carries static regions forward without drift across rollouts.</p>
           <p class="equation" role="math" aria-label="x hat sub t plus 1 equals x sub t plus r hat sub t"><i>x̂</i><sub>t+1</sub> = <i>x</i><sub>t</sub> + <i>r̂</i><sub>t</sub></p>
         </section>
 
         <section id="best-of-k">
           <h2>Best-of-K noise sampling</h2>
-          <p><strong>Standard MSE regression causes mean collapse under multimodal motion.</strong> Multi-step flow-matching models train on partially noised targets that reveal which future trajectory occurred,<label for="sn-7" class="sidenote-number" aria-label="Note 7"></label><input type="checkbox" id="sn-7" class="margin-toggle"><span class="sidenote"><a href="https://arxiv.org/abs/2210.02747" rel="noopener" target="_blank">Flow Matching for Generative Modeling</a> (Lipman et al, 2022)</span> whereas our one-step model sees only clean past frame latents <i>x</i><sub>1:t</sub> and independent noise <i>z</i><sub>t</sub>&nbsp;∼&nbsp;𝒩(0,&nbsp;<i>I</i>). With <i>K</i>&nbsp;=&nbsp;1, MSE ignores <i>z</i><sub>t</sub> and averages distinct futures into a blur, as in Figure 4(a).</p>
+          <p><strong>Standard MSE regression causes mean collapse under multimodal motion.</strong> Multi-step flow-matching models train on partially noised targets that reveal which future trajectory occurred,<label for="sn-7" class="sidenote-number" aria-label="Note 7"></label><input type="checkbox" id="sn-7" class="margin-toggle"><span class="sidenote"><a href="https://arxiv.org/abs/2210.02747" rel="noopener" target="_blank">Flow Matching for Generative Modeling</a> (Lipman et al, 2022)</span> whereas our one-step model sees only clean past frame latents <i>x</i><sub>1:t</sub> and independent noise <i>z</i><sub>t</sub>&nbsp;∼&nbsp;𝒩(0,&nbsp;<i>I</i>). With <i>K</i>&nbsp;=&nbsp;1, MSE ignores <i>z</i><sub>t</sub> and averages distinct futures into a blur, as in Figure 5(a).</p>
           <figure id="fig-bok" class="contrib-figure">
             <picture>
               <source media="(max-width: 660px)" srcset="assets/best-of-k-mobile.svg">
               <img data-zoomable="true" src="assets/best-of-k.svg" alt="Panel a shows single-sample MSE collapsing two valid future ball positions into one blurry average. Panel b shows Best-of-4 training generating four candidate residuals from independent noise draws and updating only the candidate closest to the target.">
             </picture>
-            <figcaption><span class="fig-label">Figure 4.</span> (a) With <i>K</i>&nbsp;=&nbsp;1, MSE pulls one prediction toward all valid modes and produces a blurry conditional mean. (b) Best-of-<i>K</i> training draws <i>K</i>&nbsp;=&nbsp;4 noise samples and updates only the winning candidate <i>k</i><sup>⋆</sup> closest to target <i>r</i><sub>t</sub>.</figcaption>
+            <figcaption><span class="fig-label">Figure 5.</span> (a) With <i>K</i>&nbsp;=&nbsp;1, MSE pulls one prediction toward all valid modes and produces a blurry conditional mean. (b) Best-of-<i>K</i> training draws <i>K</i>&nbsp;=&nbsp;4 noise samples and updates only the winning candidate <i>k</i><sup>⋆</sup> closest to target <i>r</i><sub>t</sub>.</figcaption>
           </figure>
-          <p>To prevent mean collapse, we draw <i>K</i> independent noise samples during training to predict <i>K</i> candidate residuals <i>r̂</i><sub>t</sub><sup>(1)</sup>,&nbsp;…,&nbsp;<i>r̂</i><sub>t</sub><sup>(<i>K</i>)</sup>. As shown for <i>K</i>&nbsp;=&nbsp;4 in Figure 4(b), we backpropagate MSE only through the closest match <i>k</i><sup>⋆</sup>, letting distinct noise regions cover separate modes. At inference, we sample noise once and generate each frame in a single pass.</p>
+          <p>To prevent mean collapse, we draw <i>K</i> independent noise samples during training to predict <i>K</i> candidate residuals <i>r̂</i><sub>t</sub><sup>(1)</sup>,&nbsp;…,&nbsp;<i>r̂</i><sub>t</sub><sup>(<i>K</i>)</sup>. As shown for <i>K</i>&nbsp;=&nbsp;4 in Figure 5(b), we backpropagate MSE only through the closest match <i>k</i><sup>⋆</sup>, letting distinct noise regions cover separate modes. At inference, we sample noise once and generate each frame in a single pass.</p>
           <p class="equation" role="math" aria-label="L BoK equals min over k in 1 to K of squared L2 norm of r hat sub t sup k minus r sub t">ℒ<sub>BoK</sub> = min<sub><i>k</i>∈{1,…,<i>K</i>}</sub> ‖<i>r̂</i><sub>t</sub><sup>(<i>k</i>)</sup> − <i>r</i><sub>t</sub>‖<sub>2</sub><sup>2</sup></p>
         </section>
 
         <section id="results">
           <h2>Performance comparison</h2>
-          <p><strong>We match model size against 100-step Wan2.2 and achieve lower FVD.</strong> We train both 16-block transformers from scratch on the same video mixture to predict 16 future frames from one conditioning frame. Our model runs one causal pass per frame with KV caching, whereas Wan2.2 runs 100 bidirectional Euler steps.<label for="sn-8" class="sidenote-number" aria-label="Note 8"></label><input type="checkbox" id="sn-8" class="margin-toggle"><span class="sidenote"><a href="https://arxiv.org/abs/2209.03003" rel="noopener" target="_blank">Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow</a> (Liu, Gong, and Liu, 2022)</span> On held-out VideoMAE-v2 Fréchet Video Distance<label for="sn-9" class="sidenote-number" aria-label="Note 9"></label><input type="checkbox" id="sn-9" class="margin-toggle"><span class="sidenote"><a href="https://arxiv.org/abs/1812.01717" rel="noopener" target="_blank">Towards Accurate Generative Models of Video: A New Metric &amp; Challenges</a> (Unterthiner et al, 2018)</span> in Figure 5, frame-level Best-of-4 leads throughout training, though unrolling <i>K</i> candidates uses more training FLOPs per step.</p>
+          <p><strong>We match model size against 100-step Wan2.2 and achieve lower FVD.</strong> We train both 16-block transformers from scratch on the same video mixture to predict 16 future frames from one conditioning frame. Our model runs one causal pass per frame with KV caching, whereas Wan2.2 runs 100 bidirectional Euler steps.<label for="sn-8" class="sidenote-number" aria-label="Note 8"></label><input type="checkbox" id="sn-8" class="margin-toggle"><span class="sidenote"><a href="https://arxiv.org/abs/2209.03003" rel="noopener" target="_blank">Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow</a> (Liu, Gong, and Liu, 2022)</span> On held-out VideoMAE-v2 Fréchet Video Distance<label for="sn-9" class="sidenote-number" aria-label="Note 9"></label><input type="checkbox" id="sn-9" class="margin-toggle"><span class="sidenote"><a href="https://arxiv.org/abs/1812.01717" rel="noopener" target="_blank">Towards Accurate Generative Models of Video: A New Metric &amp; Challenges</a> (Unterthiner et al, 2018)</span> in Figure 6, frame-level Best-of-4 leads throughout training, though unrolling <i>K</i> candidates uses more training FLOPs per step.</p>
           <figure id="models" class="plot">
             <picture>
               <source media="(max-width: 520px)" srcset="assets/model-comparison-mobile.svg">
               <img data-zoomable="true" src="assets/model-comparison.svg" alt="At 0, 10,000, and 20,000 training steps, VideoMAE-v2 FVD is 1,484.8, 562.9, and 526.5 for Video Velocity Model and 2,049.0, 781.4, and 609.6 for Wan2.2.">
             </picture>
-            <figcaption><span class="fig-label">Figure 5.</span> Validation FVD across training steps. Frame-level Video Velocity Model reaches 526.5 FVD at 20,000 steps in one pass per frame, outperforming 100-step bidirectional Wan2.2 at 609.6.</figcaption>
+            <figcaption><span class="fig-label">Figure 6.</span> Validation FVD across training steps. Frame-level Video Velocity Model reaches 526.5 FVD at 20,000 steps in one pass per frame, outperforming 100-step bidirectional Wan2.2 at 609.6.</figcaption>
           </figure>
+          <p><strong>One-step causal rollouts and a 2D autoencoder cut end-to-end clip latency by 7.2×.</strong> Generating 16 decoded 128&nbsp;×&nbsp;128 frames on a single NVIDIA H100 takes 158.9&nbsp;ms median (100.7&nbsp;FPS) for Video Velocity Model versus 1,137.8&nbsp;ms (14.1&nbsp;FPS) for 100-step Wan2.2 in Figure 3. Sixteen cached causal passes take 141.4&nbsp;ms compared with 890.7&nbsp;ms across 100 bidirectional steps, while our frame-wise 2D autoencoder encodes and decodes in 17.4&nbsp;ms versus 247.0&nbsp;ms for Wan2.2's 3D video VAE—whose decoding step alone exceeds our entire generation pipeline. Compiling both pipelines with CUDA graphs preserves a 7.0× end-to-end speedup (49.9 versus 347.9&nbsp;ms, or 320.7 versus 46.0&nbsp;FPS).</p>
         </section>
 
         <section id="patch-bok">
           <h2>Patch-level Best-of-K</h2>
           <p><strong>We further lower FVD by selecting Best-of-K winners on local latent patches.</strong> When multiple objects move independently, a single frame-level winner discards candidates that are accurate on individual regions. During training, we partition the 8&nbsp;×&nbsp;8 latent grid into spatial patches and take the minimum MSE per patch, while keeping one coupled self-attention pass at inference.</p>
-          <p>Figure 6 compares patch sizes at 20,000 steps under matched training compute. Reducing patch size from an 8&nbsp;×&nbsp;8 full-frame patch at 526.5 FVD to 4&nbsp;×&nbsp;4 patches reaches 502.9, and 1&nbsp;×&nbsp;1 patches drop FVD by 28.7% to 375.5.</p>
+          <p>Figure 7 compares patch sizes at 20,000 steps under matched training compute. Reducing patch size from an 8&nbsp;×&nbsp;8 full-frame patch at 526.5 FVD to 4&nbsp;×&nbsp;4 patches reaches 502.9, and 1&nbsp;×&nbsp;1 patches drop FVD by 28.7% to 375.5.</p>
           <figure id="patches" class="plot">
             <picture>
               <source media="(max-width: 520px)" srcset="assets/patch-size-mobile.svg">
               <img data-zoomable="true" src="assets/patch-size.svg" alt="At 20,000 steps, VideoMAE-v2 FVD drops from 526.5 with an 8 by 8 full-frame patch to 502.9 with 4 by 4 patches and 375.5 with 1 by 1 patches.">
             </picture>
-            <figcaption><span class="fig-label">Figure 6.</span> Validation FVD by Best-of-4 patch size at 20,000 steps under identical training compute. Shrinking from an 8&nbsp;×&nbsp;8 full-frame patch at 526.5 FVD to 1&nbsp;×&nbsp;1 patches lowers FVD by 28.7% to 375.5.</figcaption>
+            <figcaption><span class="fig-label">Figure 7.</span> Validation FVD by Best-of-4 patch size at 20,000 steps under identical training compute. Shrinking from an 8&nbsp;×&nbsp;8 full-frame patch at 526.5 FVD to 1&nbsp;×&nbsp;1 patches lowers FVD by 28.7% to 375.5.</figcaption>
           </figure>
         </section>
 
