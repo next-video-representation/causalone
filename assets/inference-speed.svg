@@ -2,69 +2,69 @@
 <title id="title">Inference throughput and clip latency on one H100</title>
 <desc id="desc">Generating 16 frames at 128 by 128 resolution on a single NVIDIA H100 GPU (batch size 1, BF16): Video Velocity Model achieves 100.7 FPS and 158.9 ms end-to-end latency (141.4 ms transformer generation plus 17.4 ms 2D autoencoder), 7.2 times faster than 100-step Wan2.2 at 14.1 FPS and 1,137.8 ms (890.7 ms transformer generation plus 247.0 ms 3D video VAE).</desc>
 <rect width="640" height="336" fill="#ffffff"/>
-<text x="158" y="22" text-anchor="start" fill="#282828" font-size="14" font-weight="500">(a) Generation throughput</text>
-<text x="538" y="22" text-anchor="end" fill="#6b6866" font-size="12.5" font-weight="400">frames/s (higher is better)</text>
-<line x1="158.00" y1="118" x2="158.00" y2="122" stroke="#c9c8c5" stroke-width="1"/>
-<text x="158.00" y="136" text-anchor="middle" fill="#6b6866" font-size="13" font-weight="400">0</text>
-<line x1="248.00" y1="34" x2="248.00" y2="118" stroke="#ecebe8" stroke-width="1"/>
-<line x1="248.00" y1="118" x2="248.00" y2="122" stroke="#c9c8c5" stroke-width="1"/>
-<text x="248.00" y="136" text-anchor="middle" fill="#6b6866" font-size="13" font-weight="400">25</text>
-<line x1="338.00" y1="34" x2="338.00" y2="118" stroke="#ecebe8" stroke-width="1"/>
-<line x1="338.00" y1="118" x2="338.00" y2="122" stroke="#c9c8c5" stroke-width="1"/>
-<text x="338.00" y="136" text-anchor="middle" fill="#6b6866" font-size="13" font-weight="400">50</text>
-<line x1="428.00" y1="34" x2="428.00" y2="118" stroke="#ecebe8" stroke-width="1"/>
-<line x1="428.00" y1="118" x2="428.00" y2="122" stroke="#c9c8c5" stroke-width="1"/>
-<text x="428.00" y="136" text-anchor="middle" fill="#6b6866" font-size="13" font-weight="400">75</text>
-<line x1="518.00" y1="34" x2="518.00" y2="118" stroke="#ecebe8" stroke-width="1"/>
-<line x1="518.00" y1="118" x2="518.00" y2="122" stroke="#c9c8c5" stroke-width="1"/>
-<text x="518.00" y="136" text-anchor="middle" fill="#6b6866" font-size="13" font-weight="400">100</text>
-<line x1="158" y1="34" x2="158" y2="118" stroke="#c9c8c5" stroke-width="1.1"/>
-<line x1="158" y1="118" x2="538" y2="118" stroke="#c9c8c5" stroke-width="1.1"/>
-<text x="146" y="61.5" text-anchor="end" fill="#282828" font-size="13.5" font-weight="500">Video Velocity Model</text>
-<text x="146" y="99.5" text-anchor="end" fill="#282828" font-size="13.5" font-weight="500">Wan2.2</text>
-<path d="M 158.00 46.00 L 517.95 46.00 Q 520.45 46.00 520.45 48.50 L 520.45 65.50 Q 520.45 68.00 517.95 68.00 L 158.00 68.00 Z" fill="#0155BF"/>
-<text x="528.5" y="61.5" text-anchor="start" fill="#282828" font-size="13" font-weight="500">100.7 FPS</text>
-<path d="M 158.00 84.00 L 206.12 84.00 Q 208.62 84.00 208.62 86.50 L 208.62 103.50 Q 208.62 106.00 206.12 106.00 L 158.00 106.00 Z" fill="#E8832A"/>
-<text x="216.6" y="99.5" text-anchor="start" fill="#282828" font-size="13" font-weight="500">14.1 FPS</text>
-<line x1="520.45" y1="68.0" x2="520.45" y2="106.0" stroke="#0155BF" stroke-opacity="0.45" stroke-width="1.1" stroke-dasharray="3 2.5"/>
-<line x1="278.0" y1="95.0" x2="516.0" y2="95.0" stroke="#0155BF" stroke-width="1.3"/>
-<path d="M 511.0 91.2 L 517.0 95.0 L 511.0 98.8" fill="none" stroke="#0155BF" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="355.0" y="84.5" width="84.0" height="21.0" rx="10.5" fill="#EEF4FC" stroke="#B9D3F5" stroke-width="1"/>
-<text x="397.0" y="99.2" text-anchor="middle" fill="#0155BF" font-size="12" font-weight="700">7.2× faster</text>
-<text x="158" y="176" text-anchor="start" fill="#282828" font-size="14" font-weight="500">(b) Clip latency (16 frames)</text>
-<text x="538" y="176" text-anchor="end" fill="#6b6866" font-size="12.5" font-weight="400">ms (lower is better)</text>
-<line x1="158.00" y1="272" x2="158.00" y2="276" stroke="#c9c8c5" stroke-width="1"/>
-<text x="158.00" y="290" text-anchor="middle" fill="#6b6866" font-size="13" font-weight="400">0</text>
-<line x1="253.00" y1="188" x2="253.00" y2="272" stroke="#ecebe8" stroke-width="1"/>
-<line x1="253.00" y1="272" x2="253.00" y2="276" stroke="#c9c8c5" stroke-width="1"/>
-<text x="253.00" y="290" text-anchor="middle" fill="#6b6866" font-size="13" font-weight="400">300</text>
-<line x1="348.00" y1="188" x2="348.00" y2="272" stroke="#ecebe8" stroke-width="1"/>
-<line x1="348.00" y1="272" x2="348.00" y2="276" stroke="#c9c8c5" stroke-width="1"/>
-<text x="348.00" y="290" text-anchor="middle" fill="#6b6866" font-size="13" font-weight="400">600</text>
-<line x1="443.00" y1="188" x2="443.00" y2="272" stroke="#ecebe8" stroke-width="1"/>
-<line x1="443.00" y1="272" x2="443.00" y2="276" stroke="#c9c8c5" stroke-width="1"/>
-<text x="443.00" y="290" text-anchor="middle" fill="#6b6866" font-size="13" font-weight="400">900</text>
-<line x1="538.00" y1="188" x2="538.00" y2="272" stroke="#ecebe8" stroke-width="1"/>
-<line x1="538.00" y1="272" x2="538.00" y2="276" stroke="#c9c8c5" stroke-width="1"/>
-<text x="538.00" y="290" text-anchor="middle" fill="#6b6866" font-size="13" font-weight="400">1,200</text>
-<line x1="158" y1="188" x2="158" y2="272" stroke="#c9c8c5" stroke-width="1.1"/>
-<line x1="158" y1="272" x2="538" y2="272" stroke="#c9c8c5" stroke-width="1.1"/>
-<text x="146" y="215.5" text-anchor="end" fill="#282828" font-size="13.5" font-weight="500">Video Velocity Model</text>
-<text x="146" y="253.5" text-anchor="end" fill="#282828" font-size="13.5" font-weight="500">Wan2.2</text>
-<rect x="158.00" y="200.0" width="44.79" height="22.0" fill="#0155BF"/>
-<path d="M 202.79 200.00 L 205.80 200.00 Q 208.30 200.00 208.30 202.50 L 208.30 219.50 Q 208.30 222.00 205.80 222.00 L 202.79 222.00 Z" fill="#9CC2F2"/>
-<line x1="202.79" y1="200.0" x2="202.79" y2="222.0" stroke="#ffffff" stroke-width="1.2"/>
-<text x="216.3" y="215.5" text-anchor="start" fill="#282828" font-size="13" font-weight="500">158.9 ms <tspan fill="#6b6866" font-size="12" font-weight="400">(141.4 gen + 17.4 AE)</tspan></text>
-<rect x="158.00" y="238.0" width="282.05" height="22.0" fill="#E8832A"/>
-<path d="M 440.05 238.00 L 515.75 238.00 Q 518.25 238.00 518.25 240.50 L 518.25 257.50 Q 518.25 260.00 515.75 260.00 L 440.05 260.00 Z" fill="#F5C18E"/>
-<line x1="440.05" y1="238.0" x2="440.05" y2="260.0" stroke="#ffffff" stroke-width="1.2"/>
-<text x="299.0" y="253.0" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="500">890.7</text>
-<text x="479.2" y="253.0" text-anchor="middle" fill="#6E3B0C" font-size="11.5" font-weight="500">247.0</text>
-<text x="526.3" y="253.5" text-anchor="start" fill="#282828" font-size="13" font-weight="500">1,137.8 ms</text>
-<rect x="158.0" y="310.0" width="7" height="10" rx="1.2" fill="#0155BF"/>
-<rect x="166.0" y="310.0" width="7" height="10" rx="1.2" fill="#E8832A"/>
-<text x="180.0" y="319.0" text-anchor="start" fill="#282828" font-size="12.5" font-weight="400">Transformer generation</text>
-<rect x="336.0" y="310.0" width="7" height="10" rx="1.2" fill="#9CC2F2"/>
-<rect x="344.0" y="310.0" width="7" height="10" rx="1.2" fill="#F5C18E"/>
-<text x="358.0" y="319.0" text-anchor="start" fill="#282828" font-size="12.5" font-weight="400">Autoencoder (encode + decode)</text>
+<text x="148" y="22" text-anchor="start" fill="#282828" font-size="14" font-weight="500">(a) Generation throughput</text>
+<text x="552" y="22" text-anchor="end" fill="#6b6866" font-size="12.5" font-weight="400">frames/s (higher is better)</text>
+<line x1="148.00" y1="118" x2="148.00" y2="122" stroke="#c9c8c5" stroke-width="1"/>
+<text x="148.00" y="137" text-anchor="middle" fill="#6b6866" font-size="13.5" font-weight="400">0</text>
+<line x1="244.00" y1="34" x2="244.00" y2="118" stroke="#ecebe8" stroke-width="1"/>
+<line x1="244.00" y1="118" x2="244.00" y2="122" stroke="#c9c8c5" stroke-width="1"/>
+<text x="244.00" y="137" text-anchor="middle" fill="#6b6866" font-size="13.5" font-weight="400">25</text>
+<line x1="340.00" y1="34" x2="340.00" y2="118" stroke="#ecebe8" stroke-width="1"/>
+<line x1="340.00" y1="118" x2="340.00" y2="122" stroke="#c9c8c5" stroke-width="1"/>
+<text x="340.00" y="137" text-anchor="middle" fill="#6b6866" font-size="13.5" font-weight="400">50</text>
+<line x1="436.00" y1="34" x2="436.00" y2="118" stroke="#ecebe8" stroke-width="1"/>
+<line x1="436.00" y1="118" x2="436.00" y2="122" stroke="#c9c8c5" stroke-width="1"/>
+<text x="436.00" y="137" text-anchor="middle" fill="#6b6866" font-size="13.5" font-weight="400">75</text>
+<line x1="532.00" y1="34" x2="532.00" y2="118" stroke="#ecebe8" stroke-width="1"/>
+<line x1="532.00" y1="118" x2="532.00" y2="122" stroke="#c9c8c5" stroke-width="1"/>
+<text x="532.00" y="137" text-anchor="middle" fill="#6b6866" font-size="13.5" font-weight="400">100</text>
+<line x1="148" y1="34" x2="148" y2="118" stroke="#c9c8c5" stroke-width="1.1"/>
+<line x1="148" y1="118" x2="552" y2="118" stroke="#c9c8c5" stroke-width="1.1"/>
+<text x="137" y="61.5" text-anchor="end" fill="#282828" font-size="13.5" font-weight="500">Video Velocity Model</text>
+<text x="137" y="99.5" text-anchor="end" fill="#282828" font-size="13.5" font-weight="500">Wan2.2</text>
+<path d="M 148.00 46.00 L 532.12 46.00 Q 534.62 46.00 534.62 48.50 L 534.62 65.50 Q 534.62 68.00 532.12 68.00 L 148.00 68.00 Z" fill="#0155BF"/>
+<text x="542.6" y="61.5" text-anchor="start" fill="#282828" font-size="13" font-weight="500">100.7 FPS</text>
+<path d="M 148.00 84.00 L 199.50 84.00 Q 202.00 84.00 202.00 86.50 L 202.00 103.50 Q 202.00 106.00 199.50 106.00 L 148.00 106.00 Z" fill="#E8832A"/>
+<text x="210.0" y="99.5" text-anchor="start" fill="#282828" font-size="13" font-weight="500">14.1 FPS</text>
+<line x1="534.62" y1="68.0" x2="534.62" y2="106.0" stroke="#0155BF" stroke-opacity="0.45" stroke-width="1.1" stroke-dasharray="3 2.5"/>
+<line x1="272.0" y1="95.0" x2="530.1" y2="95.0" stroke="#0155BF" stroke-width="1.3"/>
+<path d="M 525.1 91.2 L 531.1 95.0 L 525.1 98.8" fill="none" stroke="#0155BF" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="359.1" y="84.5" width="84.0" height="21.0" rx="10.5" fill="#EEF4FC" stroke="#B9D3F5" stroke-width="1"/>
+<text x="401.1" y="99.2" text-anchor="middle" fill="#0155BF" font-size="12" font-weight="700">7.2× faster</text>
+<text x="148" y="176" text-anchor="start" fill="#282828" font-size="14" font-weight="500">(b) Clip latency (16 frames)</text>
+<text x="552" y="176" text-anchor="end" fill="#6b6866" font-size="12.5" font-weight="400">ms (lower is better)</text>
+<line x1="148.00" y1="272" x2="148.00" y2="276" stroke="#c9c8c5" stroke-width="1"/>
+<text x="148.00" y="291" text-anchor="middle" fill="#6b6866" font-size="13.5" font-weight="400">0</text>
+<line x1="249.00" y1="188" x2="249.00" y2="272" stroke="#ecebe8" stroke-width="1"/>
+<line x1="249.00" y1="272" x2="249.00" y2="276" stroke="#c9c8c5" stroke-width="1"/>
+<text x="249.00" y="291" text-anchor="middle" fill="#6b6866" font-size="13.5" font-weight="400">300</text>
+<line x1="350.00" y1="188" x2="350.00" y2="272" stroke="#ecebe8" stroke-width="1"/>
+<line x1="350.00" y1="272" x2="350.00" y2="276" stroke="#c9c8c5" stroke-width="1"/>
+<text x="350.00" y="291" text-anchor="middle" fill="#6b6866" font-size="13.5" font-weight="400">600</text>
+<line x1="451.00" y1="188" x2="451.00" y2="272" stroke="#ecebe8" stroke-width="1"/>
+<line x1="451.00" y1="272" x2="451.00" y2="276" stroke="#c9c8c5" stroke-width="1"/>
+<text x="451.00" y="291" text-anchor="middle" fill="#6b6866" font-size="13.5" font-weight="400">900</text>
+<line x1="552.00" y1="188" x2="552.00" y2="272" stroke="#ecebe8" stroke-width="1"/>
+<line x1="552.00" y1="272" x2="552.00" y2="276" stroke="#c9c8c5" stroke-width="1"/>
+<text x="552.00" y="291" text-anchor="middle" fill="#6b6866" font-size="13.5" font-weight="400">1,200</text>
+<line x1="148" y1="188" x2="148" y2="272" stroke="#c9c8c5" stroke-width="1.1"/>
+<line x1="148" y1="272" x2="552" y2="272" stroke="#c9c8c5" stroke-width="1.1"/>
+<text x="137" y="215.5" text-anchor="end" fill="#282828" font-size="13.5" font-weight="500">Video Velocity Model</text>
+<text x="137" y="253.5" text-anchor="end" fill="#282828" font-size="13.5" font-weight="500">Wan2.2</text>
+<rect x="148.00" y="200.0" width="47.62" height="22.0" fill="#0155BF"/>
+<path d="M 195.62 200.00 L 198.98 200.00 Q 201.48 200.00 201.48 202.50 L 201.48 219.50 Q 201.48 222.00 198.98 222.00 L 195.62 222.00 Z" fill="#9CC2F2"/>
+<line x1="195.62" y1="200.0" x2="195.62" y2="222.0" stroke="#ffffff" stroke-width="1.2"/>
+<text x="209.5" y="215.5" text-anchor="start" fill="#282828" font-size="13" font-weight="500">158.9 ms <tspan fill="#6b6866" font-size="12" font-weight="400">(141.4 gen + 17.4 AE)</tspan></text>
+<rect x="148.00" y="238.0" width="299.87" height="22.0" fill="#E8832A"/>
+<path d="M 447.87 238.00 L 528.51 238.00 Q 531.01 238.00 531.01 240.50 L 531.01 257.50 Q 531.01 260.00 528.51 260.00 L 447.87 260.00 Z" fill="#F5C18E"/>
+<line x1="447.87" y1="238.0" x2="447.87" y2="260.0" stroke="#ffffff" stroke-width="1.2"/>
+<text x="297.9" y="253.0" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="500">890.7</text>
+<text x="489.4" y="253.0" text-anchor="middle" fill="#6E3B0C" font-size="11.5" font-weight="500">247.0</text>
+<text x="539.0" y="253.5" text-anchor="start" fill="#282828" font-size="13" font-weight="500">1,137.8 ms</text>
+<rect x="148.0" y="310.0" width="7" height="10" rx="1.2" fill="#0155BF"/>
+<rect x="156.0" y="310.0" width="7" height="10" rx="1.2" fill="#E8832A"/>
+<text x="170.0" y="319.0" text-anchor="start" fill="#282828" font-size="12.5" font-weight="400">Transformer generation</text>
+<rect x="342.0" y="310.0" width="7" height="10" rx="1.2" fill="#9CC2F2"/>
+<rect x="350.0" y="310.0" width="7" height="10" rx="1.2" fill="#F5C18E"/>
+<text x="364.0" y="319.0" text-anchor="start" fill="#282828" font-size="12.5" font-weight="400">Autoencoder (encode + decode)</text>
 </svg>

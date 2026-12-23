@@ -71,7 +71,7 @@
         <ul>
           <li><strong>We find predicting inter-frame residuals beats reconstructing frames.</strong> Adding the predicted residual to the current frame latent acts as a temporal U-Net skip connection that preserves static details across rollouts.</li>
           <li><strong>We use patch-level Best-of-K sampling to overcome mean collapse.</strong> During training, we sample <i>K</i> noise candidates and update only the lowest-error match on each latent patch, while keeping one-step inference.</li>
-          <li><strong>We show our causal one-step model outperforms 100-step Wan2.2 in both quality and speed.</strong> With one causal pass per frame instead of 100 bidirectional steps, we reach lower FVD (526.5 frame-wise in Figure 2 and 375.5 patch-wise versus 609.6) while generating 16-frame clips 7.2× faster on a single H100 (100.7 versus 14.1&nbsp;FPS in Figure 3).</li>
+          <li><strong>We show our causal one-step model outperforms 100-step Wan2.2.</strong> With one causal pass per frame instead of 100 bidirectional steps, we lower FVD to 526.5 frame-wise in Figure 2 and 375.5 patch-wise versus 609.6, while generating clips 7.2× faster at 100.7 versus 14.1&nbsp;FPS in Figure 3.</li>
         </ul>
         <figure id="intro-models" class="plot">
           <picture>
@@ -85,7 +85,7 @@
             <source media="(max-width: 520px)" srcset="assets/inference-speed-mobile.svg">
             <img data-zoomable="true" src="assets/inference-speed.svg" alt="On a single NVIDIA H100 GPU generating 16 frames at 128 by 128 resolution, Video Velocity Model reaches 100.7 FPS and 158.9 ms end-to-end latency (141.4 ms transformer generation plus 17.4 ms 2D autoencoder), 7.2 times faster than 100-step Wan2.2 at 14.1 FPS and 1,137.8 ms (890.7 ms transformer generation plus 247.0 ms 3D video VAE).">
           </picture>
-          <figcaption><span class="fig-label">Figure 3.</span> End-to-end inference throughput and clip latency on one NVIDIA H100 GPU (16 generated 128&nbsp;×&nbsp;128 frames from one conditioning frame, batch size 1, BF16). Video Velocity Model reaches 100.7&nbsp;FPS (158.9&nbsp;ms median latency), 7.2× faster than 100-step Wan2.2 at 14.1&nbsp;FPS (1,137.8&nbsp;ms).</figcaption>
+          <figcaption><span class="fig-label">Figure 3.</span> Single-H100 inference speed for 16 frames at 128&nbsp;×&nbsp;128. (a) Video Velocity Model reaches 100.7&nbsp;FPS versus 14.1&nbsp;FPS for 100-step Wan2.2, a 7.2× speedup. (b) Our 16 causal passes and 2D autoencoder total 158.9&nbsp;ms, below Wan2.2's 247.0&nbsp;ms 3D video VAE out of 1,137.8&nbsp;ms.</figcaption>
         </figure>
 
         <section id="residual">
@@ -126,7 +126,7 @@
             </picture>
             <figcaption><span class="fig-label">Figure 6.</span> Validation FVD across training steps. Frame-level Video Velocity Model reaches 526.5 FVD at 20,000 steps in one pass per frame, outperforming 100-step bidirectional Wan2.2 at 609.6.</figcaption>
           </figure>
-          <p><strong>One-step causal rollouts and a 2D autoencoder cut end-to-end clip latency by 7.2×.</strong> Generating 16 decoded 128&nbsp;×&nbsp;128 frames on a single NVIDIA H100 takes 158.9&nbsp;ms median (100.7&nbsp;FPS) for Video Velocity Model versus 1,137.8&nbsp;ms (14.1&nbsp;FPS) for 100-step Wan2.2 in Figure 3. Sixteen cached causal passes take 141.4&nbsp;ms compared with 890.7&nbsp;ms across 100 bidirectional steps, while our frame-wise 2D autoencoder encodes and decodes in 17.4&nbsp;ms versus 247.0&nbsp;ms for Wan2.2's 3D video VAE—whose decoding step alone exceeds our entire generation pipeline. Compiling both pipelines with CUDA graphs preserves a 7.0× end-to-end speedup (49.9 versus 347.9&nbsp;ms, or 320.7 versus 46.0&nbsp;FPS).</p>
+          <p><strong>We cut end-to-end clip latency by 7.2× on a single H100.</strong> To generate 16 decoded 128&nbsp;×&nbsp;128 frames from one conditioning frame in Figure 3, Video Velocity Model takes 158.9&nbsp;ms median at 100.7&nbsp;FPS versus 1,137.8&nbsp;ms at 14.1&nbsp;FPS for 100-step Wan2.2. Our 16 cached causal passes take 141.4&nbsp;ms compared with 890.7&nbsp;ms across 100 bidirectional steps, and our frame-wise 2D autoencoder encodes and decodes in 17.4&nbsp;ms versus 247.0&nbsp;ms for Wan2.2's 3D video VAE, whose decoding step alone exceeds our entire generation pipeline. When we compile both pipelines with CUDA graphs, Video Velocity Model reaches 320.7&nbsp;FPS at 49.9&nbsp;ms versus 46.0&nbsp;FPS at 347.9&nbsp;ms, maintaining a 7.0× end-to-end speedup.</p>
         </section>
 
         <section id="patch-bok">

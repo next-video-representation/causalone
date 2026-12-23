@@ -5,19 +5,19 @@
 <text x="22" y="22" text-anchor="start" fill="#282828" font-size="13" font-weight="500">(a) Generation throughput</text>
 <text x="334" y="22" text-anchor="end" fill="#6b6866" font-size="11.5" font-weight="400">FPS (higher is better)</text>
 <line x1="22.00" y1="146" x2="22.00" y2="150" stroke="#c9c8c5" stroke-width="1"/>
-<text x="22.00" y="163" text-anchor="middle" fill="#6b6866" font-size="11.5" font-weight="400">0</text>
+<text x="22.00" y="164" text-anchor="middle" fill="#6b6866" font-size="12" font-weight="400">0</text>
 <line x1="96.29" y1="36" x2="96.29" y2="146" stroke="#ecebe8" stroke-width="1"/>
 <line x1="96.29" y1="146" x2="96.29" y2="150" stroke="#c9c8c5" stroke-width="1"/>
-<text x="96.29" y="163" text-anchor="middle" fill="#6b6866" font-size="11.5" font-weight="400">25</text>
+<text x="96.29" y="164" text-anchor="middle" fill="#6b6866" font-size="12" font-weight="400">25</text>
 <line x1="170.57" y1="36" x2="170.57" y2="146" stroke="#ecebe8" stroke-width="1"/>
 <line x1="170.57" y1="146" x2="170.57" y2="150" stroke="#c9c8c5" stroke-width="1"/>
-<text x="170.57" y="163" text-anchor="middle" fill="#6b6866" font-size="11.5" font-weight="400">50</text>
+<text x="170.57" y="164" text-anchor="middle" fill="#6b6866" font-size="12" font-weight="400">50</text>
 <line x1="244.86" y1="36" x2="244.86" y2="146" stroke="#ecebe8" stroke-width="1"/>
 <line x1="244.86" y1="146" x2="244.86" y2="150" stroke="#c9c8c5" stroke-width="1"/>
-<text x="244.86" y="163" text-anchor="middle" fill="#6b6866" font-size="11.5" font-weight="400">75</text>
+<text x="244.86" y="164" text-anchor="middle" fill="#6b6866" font-size="12" font-weight="400">75</text>
 <line x1="319.14" y1="36" x2="319.14" y2="146" stroke="#ecebe8" stroke-width="1"/>
 <line x1="319.14" y1="146" x2="319.14" y2="150" stroke="#c9c8c5" stroke-width="1"/>
-<text x="319.14" y="163" text-anchor="middle" fill="#6b6866" font-size="11.5" font-weight="400">100</text>
+<text x="319.14" y="164" text-anchor="middle" fill="#6b6866" font-size="12" font-weight="400">100</text>
 <line x1="22" y1="36" x2="22" y2="146" stroke="#c9c8c5" stroke-width="1.1"/>
 <line x1="22" y1="146" x2="334" y2="146" stroke="#c9c8c5" stroke-width="1.1"/>
 <text x="24" y="52.0" text-anchor="start" fill="#282828" font-size="12" font-weight="500">Video Velocity Model</text>
@@ -34,16 +34,16 @@
 <text x="22" y="186" text-anchor="start" fill="#282828" font-size="13" font-weight="500">(b) Clip latency (16 frames)</text>
 <text x="334" y="186" text-anchor="end" fill="#6b6866" font-size="11.5" font-weight="400">ms (lower is better)</text>
 <line x1="22.00" y1="310" x2="22.00" y2="314" stroke="#c9c8c5" stroke-width="1"/>
-<text x="22.00" y="327" text-anchor="middle" fill="#6b6866" font-size="11.5" font-weight="400">0</text>
+<text x="22.00" y="328" text-anchor="middle" fill="#6b6866" font-size="12" font-weight="400">0</text>
 <line x1="126.00" y1="200" x2="126.00" y2="310" stroke="#ecebe8" stroke-width="1"/>
 <line x1="126.00" y1="310" x2="126.00" y2="314" stroke="#c9c8c5" stroke-width="1"/>
-<text x="126.00" y="327" text-anchor="middle" fill="#6b6866" font-size="11.5" font-weight="400">400</text>
+<text x="126.00" y="328" text-anchor="middle" fill="#6b6866" font-size="12" font-weight="400">400</text>
 <line x1="230.00" y1="200" x2="230.00" y2="310" stroke="#ecebe8" stroke-width="1"/>
 <line x1="230.00" y1="310" x2="230.00" y2="314" stroke="#c9c8c5" stroke-width="1"/>
-<text x="230.00" y="327" text-anchor="middle" fill="#6b6866" font-size="11.5" font-weight="400">800</text>
+<text x="230.00" y="328" text-anchor="middle" fill="#6b6866" font-size="12" font-weight="400">800</text>
 <line x1="334.00" y1="200" x2="334.00" y2="310" stroke="#ecebe8" stroke-width="1"/>
 <line x1="334.00" y1="310" x2="334.00" y2="314" stroke="#c9c8c5" stroke-width="1"/>
-<text x="334.00" y="327" text-anchor="middle" fill="#6b6866" font-size="11.5" font-weight="400">1,200</text>
+<text x="334.00" y="328" text-anchor="middle" fill="#6b6866" font-size="12" font-weight="400">1,200</text>
 <line x1="22" y1="200" x2="22" y2="310" stroke="#c9c8c5" stroke-width="1.1"/>
 <line x1="22" y1="310" x2="334" y2="310" stroke="#c9c8c5" stroke-width="1.1"/>
 <text x="24" y="216.0" text-anchor="start" fill="#282828" font-size="12" font-weight="500">Video Velocity Model</text>
